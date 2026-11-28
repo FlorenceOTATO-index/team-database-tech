@@ -118,4 +118,40 @@ PORTFOLIO = [
      "question": "Are pedestrians and cyclists a bigger share of the people in fatal crashes after dark?",
      "technique": "CTE · JOIN · CASE · conditional aggregation",
      "insight": "Non-motorists are 14.1% of people in evening crashes vs 5.4% in the afternoon."},
+    # Saida's final-presentation set (PR #12)
+    {"file": "saida_q05_basic_work_zone.sql", "member": "Saida", "level": "basic",
+     "question": "How many fatal crashes happened in a road work zone, and what kind of work zone was it?",
+     "technique": "Lookup join · WHERE filter · GROUP BY · COUNT",
+     "insight": "763 fatal crashes (850 deaths) happened in work zones; construction zones account for 445 of them."},
+    {"file": "saida_q06_basic_seat_position.sql", "member": "Saida", "level": "basic",
+     "question": "Where were people sitting in fatal crashes?",
+     "technique": "Two-table join to a lookup · GROUP BY · ORDER BY · LIMIT",
+     "insight": "Most occupants were drivers: 55,857 sat in the front-left seat, against 12,235 in the front passenger seat."},
+    {"file": "saida_q07_advanced_view_occupant_safety.sql", "member": "Saida", "level": "advanced",
+     "question": "How does air-bag deployment line up with occupant deaths? (builds the view v_occupant_safety)",
+     "technique": "CREATE OR REPLACE VIEW · query on the view",
+     "insight": "47.7% of occupants died when combination air bags deployed vs 32.2% when none deployed. "
+                "Air bags fire in the most severe impacts, so this reflects crash severity."},
+    {"file": "saida_q08_advanced_window_seat_rank.sql", "member": "Saida", "level": "advanced",
+     "question": "Which seat is the most dangerous?",
+     "technique": "RANK() OVER (ORDER BY …) on a GROUP BY · reads the view v_occupant_safety",
+     "insight": "The driver's seat ranks first: 44.2% of front-left occupants died, vs 29.6% front-right "
+                "and about 20% in the second row."},
+    {"file": "saida_q09_advanced_subquery_parked_units.sql", "member": "Saida", "level": "advanced",
+     "question": "Are crashes that involve a parked or working vehicle deadlier than other crashes?",
+     "technique": "IN subquery inside CASE · GROUP BY · AVG and SUM",
+     "insight": "The 1,070 crashes involving a parked or working vehicle averaged 1.10 deaths vs 1.08 for moving-only crashes."},
+    {"file": "saida_q10_advanced_cte_school_bus.sql", "member": "Saida", "level": "advanced",
+     "question": "How do school-bus-related crashes compare with all other fatal crashes?",
+     "technique": "CTE · scalar subquery for the overall average",
+     "insight": "The 92 school-bus crashes averaged 1.20 deaths and 4.3 people involved, vs 1.08 and 2.2 for other crashes."},
+    {"file": "saida_q11_advanced_index_work_zone.sql", "member": "Saida", "level": "advanced",
+     "question": "How much faster does the work-zone filter run with an index?",
+     "technique": "CREATE INDEX · EXPLAIN ANALYZE · IGNORE INDEX before/after",
+     "insight": "With idx_accident_wrk_zone the query reads only the 763 work-zone crashes instead of scanning all 36,297 "
+                "(about 8.8 ms to 0.9 ms on our test machine)."},
 ]
+
+# Names as they appear in "-- Author:" lines or git, mapped to the team roster.
+AUTHOR_ALIASES = {"ryan williams": "Ryan", "ryan": "Ryan", "matt": "Tzu Yang", "tzu yang": "Tzu Yang",
+                  "jue wang": "Jue", "jue": "Jue", "saida mahmood": "Saida", "saida": "Saida"}
