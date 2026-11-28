@@ -112,14 +112,18 @@ LIMIT 10""",
         "sql": """
 SELECT
   a.STATE                                    AS state_code,
+  st.label                                   AS state,
   COUNT(*)                                   AS crashes,
   SUM(EXISTS (SELECT 1
               FROM vehicle v
               WHERE v.ST_CASE = a.ST_CASE
                 AND v.DR_DRINK = 1))         AS drinking_crashes
 FROM accident a
+JOIN code_labels st
+  ON st.`column` = 'STATE'
+ AND st.code     = CAST(a.STATE AS CHAR)
 WHERE {f}
-GROUP BY a.STATE""",
+GROUP BY a.STATE, st.label""",
     },
     "wrongway": {
         "file": "q19_wrong_way_drivers.sql", "member": "Ryan",

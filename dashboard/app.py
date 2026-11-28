@@ -1,7 +1,7 @@
 """FARS 2024 dashboard: a Flask app that runs the team's SQL live against MySQL.
 
 Run from the repository root:
-    .venv/bin/python dashboard/app.py          # then open http://127.0.0.1:5000
+    .venv/bin/python dashboard/app.py          # then open http://127.0.0.1:8050
 
 Connection settings come from the repo's .env file (see .env.example).
 Every chart calls /api/chart/<id>, which runs that chart's SQL (charts.py)
@@ -11,6 +11,7 @@ the exact SQL that ran, and how long it took.
 
 import datetime
 import decimal
+import json
 import os
 import re
 import textwrap
@@ -21,8 +22,10 @@ import pymysql
 from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, render_template, request, send_file
 
+import plotly
 from charts import CHARTS, SOURCES
-from portfolio import MEMBERS, PORTFOLIO
+from figures import build as build_figure
+from portfolio import AUTHOR_ALIASES, MEMBERS, PORTFOLIO
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
@@ -30,6 +33,8 @@ QUERY_DIR = SQL_DIR / "queries"
 AUTHORS = {q["file"]: q["member"] for q in PORTFOLIO}
 AUTHORS.update({"views.sql": "Ryan", "indexes.sql": "Ryan"})
 VIEWS_SQL = ROOT / "sql" / "schema" / "views.sql"
+INDEXES_SQL = ROOT / "sql" / "schema" / "indexes.sql"
+MANIFEST = ROOT / "data" / "processed" / "manifest.json"
 EER_IMAGE = ROOT / "notebooks" / "saida" / "Final_EER.png"
 
 load_dotenv(ROOT / ".env")
@@ -78,7 +83,8 @@ def split_statements(text):
     """Split a .sql file into statements (full-line comments removed, USE skipped)."""
     lines = [ln for ln in text.splitlines() if not ln.strip().startswith(("--", "#"))]
     out = []
-    for stmt in re.split(r";\s*(?:\n|$)", "\n".join(lines)):
+    # a statement ends at ";" followed by end of line, optionally with a trailing "-- comment"
+    for stmt in re.split(r";[ \t]*(?:(?:--|#)[^\n]*)?(?:\n|$)", "\n".join(lines)):
         stmt = stmt.strip()
         if stmt and not re.match(r"(?i)^use\s+\w+$", stmt):
             out.append(stmt)
@@ -86,13 +92,48 @@ def split_statements(text):
 
 
 def ensure_view():
-    """The dashboard reads v_crash_facts; create it from views.sql if it's missing."""
+    """Create the views the dashboard and saved queries read from.
+
+    v_crash_facts comes from sql/schema/views.sql (only if missing). Any
+    CREATE OR REPLACE VIEW inside a saved query (e.g. saida_q07's
+    v_occupant_safety, which saida_q08 reads) is run too, so each saved
+    query works on its own on the Portfolio page."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("SELECT COUNT(*) FROM information_schema.views "
                     "WHERE table_schema = DATABASE() AND table_name = 'v_crash_facts'")
         if cur.fetchone()[0] == 0:
             for stmt in split_statements(VIEWS_SQL.read_text()):
                 cur.execute(stmt)
+        # the indexes from indexes.sql (q21 and the state filter rely on them)
+        for stmt in split_statements(INDEXES_SQL.read_text()) if INDEXES_SQL.exists() else []:
+            m = re.match(r"(?is)^create\s+index\s+(\w+)\s+on\s+(\w+)", stmt)
+            if m:
+                cur.execute("SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema = DATABASE() "
+                            "AND table_name = %s AND index_name = %s", (m.group(2), m.group(1)))
+                if cur.fetchone()[0] == 0:
+                    print(f"creating missing index {m.group(1)} (sql/schema/indexes.sql)")
+                    cur.execute(stmt)
+        for path in sorted(QUERY_DIR.glob("*.sql")):
+            for stmt in split_statements(path.read_text()):
+                if re.match(r"(?is)^create\s+or\s+replace\s+view\b", stmt):
+                    try:
+                        cur.execute(stmt)
+                    except pymysql.MySQLError as exc:
+                        print(f"warning: view in {path.name} not created: {exc}")
+
+
+def header_info(text, filename):
+    """Author / level / question from a query file's header comment (fallback for files
+    not listed in portfolio.py)."""
+    author = re.search(r"(?im)^\s*(?:--|#)\s*Author:\s*(.+?)\s*$", text)
+    member = AUTHOR_ALIASES.get(author.group(1).lower(), author.group(1)) if author else None
+    if not member:
+        prefix = filename.split("_")[0].lower()
+        member = AUTHOR_ALIASES.get(prefix, "Unassigned")
+    q = re.search(r"(?is)(?:--|#)\s*Q\d+\s*\(([^)]*)\)\s*:\s*(.+?)(?:\n\s*(?:--|#)\s*(?:Author|Technique)\b|\n\s*(?:--|#)\s*$)", text)
+    level = ("advanced" if q and "adv" in q.group(1).lower() else "basic") if q else ""
+    question = re.sub(r"\s*\n\s*(?:--|#)\s*", " ", q.group(2)).strip() if q else filename
+    return member, level, question
 
 
 # ---------------------------------------------------------------- filters
@@ -163,8 +204,19 @@ def chart(cid):
         return jsonify(error=str(exc), sql=readable_sql(sql, params)), 500
     files, note = SOURCES[cid]
     sources = [{"path": p, "name": Path(p).name, "author": AUTHORS.get(Path(p).name, "")} for p in files]
+    ctx = {"state": request.args.get("state", type=int), "area": params.get("area"), "m1": params["m1"], "m2": params["m2"],
+           "highlight": request.args.get("hl", "drinking")}
+    fig = build_figure(cid, cols, rows, ctx)
     return jsonify(id=cid, file=spec["file"], member=spec["member"], sources=sources, note=note,
-                   columns=cols, rows=rows, ms=ms, sql=readable_sql(sql, params))
+                   columns=cols, rows=rows, ms=ms, sql=readable_sql(sql, params),
+                   figure=json.loads(fig.to_json()) if fig is not None else None)
+
+
+@app.route("/vendor/plotly.min.js")
+def plotly_js():
+    """plotly.js from the installed Python package, so charts work without internet."""
+    return send_file(Path(plotly.__file__).parent / "package_data" / "plotly.min.js",
+                     mimetype="application/javascript", max_age=86400)
 
 
 @app.route("/api/source")
@@ -181,9 +233,11 @@ def queries():
     on_disk = {p.name for p in QUERY_DIR.glob("*.sql")}
     items = [dict(q, exists=q["file"] in on_disk) for q in PORTFOLIO]
     known = {q["file"] for q in PORTFOLIO}
-    extra = sorted(on_disk - known)  # saved queries nobody has described yet
-    items += [{"file": f, "member": "Unassigned", "level": "", "question": f, "technique": "",
-               "insight": "", "exists": True} for f in extra]
+    items = [q for q in items if q["exists"]]           # only queries actually in the repo
+    for f in sorted(on_disk - known):                   # saved queries not described in portfolio.py yet
+        member, level, question = header_info((QUERY_DIR / f).read_text(), f)
+        items.append({"file": f, "member": member, "level": level, "question": question,
+                      "technique": "", "insight": "", "exists": True})
     return jsonify(members=MEMBERS, queries=items)
 
 
@@ -197,7 +251,13 @@ def query_run(name):
     try:
         with connect() as conn, conn.cursor() as cur:
             for stmt in split_statements(text):
-                cols, rows, ms = run(stmt, cursor=cur)
+                try:
+                    cols, rows, ms = run(stmt, cursor=cur)
+                except pymysql.MySQLError as exc:
+                    # re-running a file that creates an index: the index is already there, keep going
+                    if exc.args and exc.args[0] == 1061 and re.match(r"(?i)^create\s+index", stmt):
+                        continue
+                    raise
                 if cols:
                     results.append({"columns": cols, "rows": rows[:200],
                                     "total_rows": len(rows), "ms": ms})
@@ -246,12 +306,20 @@ def schema():
             _schema_cache["tables"] = out
             _schema_cache["fk_count"] = len(fks)
     tables = _schema_cache["tables"]
-    return jsonify(tables=tables, table_count=len(tables),
+    raw = None
+    if MANIFEST.exists():   # written by src/etl/clean_raw.py: one entry per raw FARS CSV
+        files = json.loads(MANIFEST.read_text()).get("files", [])
+        raw = {"files": len(files), "rows": sum(f["rows"] for f in files),
+               "columns": sum(f["raw_columns"] for f in files)}
+    return jsonify(tables=tables, table_count=len(tables), raw=raw,
                    pk_count=sum(1 for t in tables if t["pk"]),
                    fk_count=_schema_cache["fk_count"],
                    total_rows=sum(t["rows"] for t in tables))
 
 
 if __name__ == "__main__":
+    # 8050, not Flask's usual 5000: on macOS, AirPlay Receiver already listens on port 5000.
+    port = int(os.getenv("DASHBOARD_PORT", "8050"))
     ensure_view()
-    app.run(host="127.0.0.1", port=int(os.getenv("DASHBOARD_PORT", "5000")), debug=False)
+    print(f"\n  FARS dashboard: http://127.0.0.1:{port}   (Ctrl+C to stop)\n")
+    app.run(host="127.0.0.1", port=port, debug=False)
