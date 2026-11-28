@@ -82,10 +82,10 @@ mysql -u root -p < sql/schema/views.sql
 ## Dashboard
 
 ```bash
-python dashboard/app.py            # then open http://127.0.0.1:5000
+python dashboard/app.py            # then open http://127.0.0.1:8050
 ```
 
-Every chart is a live query against the `fars` database. Each card has a **SQL** button that shows who wrote the query, the saved file from `sql/queries/`, the exact SQL that ran with the current filters, and the result rows. See [dashboard/README.md](dashboard/README.md) for the architecture.
+Every chart is a live query against the `fars` database. Each card has a **SQL** button that shows who wrote the query, the saved file from `sql/queries/`, the exact SQL that ran with the current filters, and the result rows. See [dashboard/README.md](dashboard/README.md) for the architecture. AI coding agents must follow [dashboard/AGENTS.md](dashboard/AGENTS.md) and run `python dashboard/check.py`.
 
 ---
 
