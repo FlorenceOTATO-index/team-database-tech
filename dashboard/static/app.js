@@ -14,27 +14,9 @@ const p1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MON = MONTHS.map((m) => m.slice(0, 3));
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const C = {
-  blue: '#3987e5', orange: '#d95926', aqua: '#199e70', gray: '#3a4150', amber: '#e9a23b', amberHi: '#ffd58a',
-  ink: '#eef0f3', ink2: '#b4bac6', muted: '#8a93a5', grid: '#262c38', axis: '#3a4150', surface: '#121720', empty: '#171c26',
-};
-const RAMP = ['#2a2118', '#4a3415', '#7a5114', '#a96d17', '#d98e24', '#f5b84f']; // one hue, dark -> bright
-const rampColor = (v, lo, hi) => {
-  if (!v) return C.empty;
-  if (hi <= lo) return RAMP[3];
-  return RAMP[Math.min(5, Math.floor(((v - lo) / (hi - lo)) * 6))];
-};
-const rampLegend = (lo, hi, unit) =>
-  `<span class="ramp"><span>${esc(lo)}</span>${RAMP.map((c) => `<i style="background:${c}"></i>`).join('')}<span>${esc(hi)}${unit ? ' ' + esc(unit) : ''}</span></span>`;
-const tip = (...lines) => esc(lines.filter((l) => l !== '' && l != null).join('\n'));
-
-const FIPS = { 1: 'AL', 2: 'AK', 4: 'AZ', 5: 'AR', 6: 'CA', 8: 'CO', 9: 'CT', 10: 'DE', 11: 'DC', 12: 'FL', 13: 'GA', 15: 'HI', 16: 'ID', 17: 'IL', 18: 'IN', 19: 'IA', 20: 'KS', 21: 'KY', 22: 'LA', 23: 'ME', 24: 'MD', 25: 'MA', 26: 'MI', 27: 'MN', 28: 'MS', 29: 'MO', 30: 'MT', 31: 'NE', 32: 'NV', 33: 'NH', 34: 'NJ', 35: 'NM', 36: 'NY', 37: 'NC', 38: 'ND', 39: 'OH', 40: 'OK', 41: 'OR', 42: 'PA', 44: 'RI', 45: 'SC', 46: 'SD', 47: 'TN', 48: 'TX', 49: 'UT', 50: 'VT', 51: 'VA', 53: 'WA', 54: 'WV', 55: 'WI', 56: 'WY' };
-const TILE_GRID = ['AK . . . . . . . . . ME', '. . . . . . . . . VT NH', 'WA ID MT ND MN IL WI MI NY RI MA', 'OR NV WY SD IA IN OH PA NJ CT .', 'CA UT CO NE MO KY WV VA MD DE .', '. AZ NM KS AR TN NC SC DC . .', '. . . OK LA MS AL GA . . .', 'HI . . TX . . . . FL . .'];
-const TILE_POS = {};
-TILE_GRID.forEach((row, r) => row.split(' ').forEach((ab, c) => { if (ab !== '.') TILE_POS[ab] = [c + 1, r + 1]; }));
 
 // ------------------------------------------------------------------ state
-const state = { state: '', area: '', m1: 1, m2: 12, page: 'overview', highlight: 'drinking' };
+const state = { state: '', area: '', m1: 1, m2: 12, page: 'overview', highlight: 'all' };
 let META = { states: [] };
 let generation = 0;
 const stateName = (code) => (META.states.find((s) => String(s.code) === String(code)) || {}).name || '';
@@ -68,458 +50,181 @@ function highlightSQL(sql) {
   });
 }
 
-// ------------------------------------------------------------------ tooltip
-const tipEl = $('#tip');
-document.addEventListener('mousemove', (e) => {
-  const t = e.target.closest && e.target.closest('[data-tip]');
-  if (!t || !t.dataset.tip) { tipEl.hidden = true; return; }
-  tipEl.textContent = t.dataset.tip;
-  tipEl.hidden = false;
-  const r = tipEl.getBoundingClientRect();
-  let x = e.clientX + 14, y = e.clientY + 14;
-  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
-  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
-  tipEl.style.left = x + 'px';
-  tipEl.style.top = y + 'px';
-});
-document.addEventListener('scroll', () => { tipEl.hidden = true; }, { passive: true });
-
-// ------------------------------------------------------------------ SVG helpers
-const svgOpen = (w, h, label) => `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${esc(label)}" style="display:block">`;
-
-function lineChart({ series, xLabels, yMax, label, valueFmt = (v) => p1(v) + '%' }) {
-  const W = 620, H = 290, L = 62, R = 120, T = 22, B = 40;
-  const pw = W - L - R, ph = H - T - B;
-  const x = (i) => L + (xLabels.length === 1 ? pw / 2 : (i * pw) / (xLabels.length - 1));
-  const y = (v) => T + ph - (v / yMax) * ph;
-  let s = svgOpen(W, H, label);
-  for (let g = 0; g <= 4; g++) {
-    const v = (yMax * g) / 4, yy = y(v);
-    s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="${g ? C.grid : C.axis}"/>`;
-    s += `<text x="${L - 10}" y="${yy + 4}" fill="${C.muted}" font-size="11" text-anchor="end">${Math.round(v)}%</text>`;
-  }
-  xLabels.forEach((t, i) => { s += `<text x="${x(i)}" y="${H - 14}" fill="${C.muted}" font-size="11" text-anchor="middle">${esc(t)}</text>`; });
-  series.forEach((sr) => {
-    const pts = sr.values.map((v, i) => (v == null ? null : [x(i), y(v), v, i])).filter(Boolean);
-    if (!pts.length) return;
-    s += `<path d="${pts.map((p, k) => (k ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('')}" fill="none" stroke="${sr.color}" stroke-width="2" stroke-linejoin="round"/>`;
-    pts.forEach((p) => {
-      s += `<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="transparent" data-tip="${tip(sr.name + ' · ' + xLabels[p[3]], valueFmt(p[2]) + (sr.tips ? '\n' + sr.tips[p[3]] : ''))}"/>`;
-      s += `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${sr.color}" stroke="${C.surface}" stroke-width="2" pointer-events="none"/>`;
-    });
-    const last = pts[pts.length - 1], first = pts[0];
-    s += `<text x="${last[0] + 12}" y="${last[1] + 4}" fill="${C.ink}" font-size="12.5">${esc(sr.name)} ${valueFmt(last[2])}</text>`;
-    s += `<text x="${first[0] + 10}" y="${first[1] - 10}" fill="${C.ink2}" font-size="12" text-anchor="start">${valueFmt(first[2])}</text>`;
-  });
-  return s + '</svg>';
-}
-
-function hbars(items, { max, onClickAttr } = {}) {
-  const m = max || Math.max(1, ...items.map((i) => i.value));
-  return `<div class="hbars">${items.map((it) => `
-    <div class="hbar${it.selected ? ' selected' : ''}${it.click ? ' clickable' : ''}" data-tip="${it.tip || ''}" ${it.click ? `data-state="${it.click}" role="button" tabindex="0"` : ''}>
-      <div class="row"><span>${esc(it.label)}</span><span>${esc(it.display)}</span></div>
-      <div class="track"><div class="fill" style="width:${Math.max(0.5, (100 * it.value) / m)}%;background:${it.color || C.blue}"></div></div>
-    </div>`).join('')}</div>`;
-}
-
-function pairBars(a, b) {
-  const m = Math.max(a.value, b.value, 1) * 1.05;
-  return `<div class="pairs">
-      ${[a, b].map((p) => `<div class="pair"><span class="num">${p1(p.value)}%</span><div class="col" data-tip="${p.tip}" style="height:${(85 * p.value) / m}%;background:${p.color}"></div></div>`).join('')}
-    </div>
-    <div class="pair-labels"><span>${esc(a.label)}</span><span>${esc(b.label)}</span></div>`;
-}
-
-// ------------------------------------------------------------------ map
-function albers(lat0, lon0, pa, pb) {
-  const r = Math.PI / 180;
-  const n = (Math.sin(pa * r) + Math.sin(pb * r)) / 2;
-  const Cc = Math.cos(pa * r) ** 2 + 2 * n * Math.sin(pa * r);
-  const rho0 = Math.sqrt(Cc - 2 * n * Math.sin(lat0 * r)) / n;
-  return (lat, lon) => {
-    const rho = Math.sqrt(Cc - 2 * n * Math.sin(lat * r)) / n;
-    const th = n * (lon - lon0) * r;
-    return [rho * Math.sin(th), rho0 - rho * Math.cos(th)];
-  };
-}
-function edgeBounds(proj, lat1, lat2, lon1, lon2) {
-  const xs = [], ys = [];
-  for (let lon = lon1; lon <= lon2; lon += 0.5) for (const lat of [lat1, lat2]) { const p = proj(lat, lon); xs.push(p[0]); ys.push(p[1]); }
-  for (let lat = lat1; lat <= lat2; lat += 0.5) for (const lon of [lon1, lon2]) { const p = proj(lat, lon); xs.push(p[0]); ys.push(p[1]); }
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-}
-const MAP_LAYERS = {
-  drinking: { idx: 2, label: 'Drinking driver', phrase: 'involved a drinking driver' },
-  dark: { idx: 3, label: 'After dark', phrase: 'happened after dark' },
-  nonmotorist: { idx: 4, label: 'Pedestrian or cyclist killed', phrase: 'killed a pedestrian or cyclist' },
+// ------------------------------------------------------------------ Plotly
+// Every chart is a Plotly figure built in Python (dashboard/figures.py) from that
+// chart's SQL rows. The browser only hands the figure to Plotly.react().
+const PLOTLY_CONFIG = {
+  responsive: false,
+  displaylogo: false,
+  displayModeBar: 'hover',
+  modeBarButtonsToRemove: ['zoom2d', 'pan2d', 'select2d', 'lasso2d', 'zoomIn2d', 'zoomOut2d', 'autoScale2d', 'resetScale2d', 'toggleSpikelines', 'hoverClosestCartesian', 'hoverCompareCartesian'],
+  toImageButtonOptions: { format: 'png', scale: 2 },
 };
-function drawMap(canvas, rows) {
-  const wrap = canvas.parentElement;
-  const W = wrap.clientWidth;
-  if (!W) return;
-  const H = Math.round(W * 0.6);
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  const hi = MAP_LAYERS[state.highlight].idx;
-  const groups = [];
-  if (state.state) {
-    const lats = rows.map((r) => r[0]), lons = rows.map((r) => r[1]);
-    const lat0 = lats.reduce((a, b) => a + b, 0) / (lats.length || 1), lon0 = lons.reduce((a, b) => a + b, 0) / (lons.length || 1);
-    groups.push({ rows, proj: albers(lat0, lon0, lat0 - 4, lat0 + 4), box: [24, 24, W - 24, H - 24], bounds: null });
-  } else {
-    const l48 = albers(37.5, -96, 29.5, 45.5), ak = albers(58, -154, 55, 65), hiP = albers(20.5, -157, 8, 18);
-    const isAK = (r) => r[0] > 50.5 && r[1] < -129, isHI = (r) => r[0] < 23 && r[1] < -150;
-    groups.push({ rows: rows.filter((r) => !isAK(r) && !isHI(r) && r[0] >= 24 && r[0] <= 50 && r[1] >= -125.5 && r[1] <= -66), proj: l48, box: [16, 16, W - 16, H - 16], bounds: edgeBounds(l48, 24.5, 49.4, -124.8, -66.9) });
-    groups.push({ rows: rows.filter(isAK), proj: ak, box: [W * 0.02, H * 0.72, W * 0.2, H * 0.98], bounds: edgeBounds(ak, 51.2, 71.5, -179, -129.9), label: 'Alaska' });
-    groups.push({ rows: rows.filter(isHI), proj: hiP, box: [W * 0.215, H * 0.83, W * 0.33, H * 0.98], bounds: edgeBounds(hiP, 18.9, 22.3, -160.3, -154.8), label: 'Hawaii' });
-  }
-  const base = [], top = [];
-  for (const g of groups) {
-    const xy = g.rows.map((r) => g.proj(r[0], r[1]));
-    let b = g.bounds;
-    if (!b) {
-      if (!xy.length) continue;
-      b = [Math.min(...xy.map((p) => p[0])), Math.min(...xy.map((p) => p[1])), Math.max(...xy.map((p) => p[0])), Math.max(...xy.map((p) => p[1]))];
-      const padX = (b[2] - b[0]) * 0.04 || 0.01, padY = (b[3] - b[1]) * 0.04 || 0.01;
-      b = [b[0] - padX, b[1] - padY, b[2] + padX, b[3] + padY];
-    }
-    const [x0, y0, x1, y1] = g.box;
-    const s = Math.min((x1 - x0) / (b[2] - b[0]), (y1 - y0) / (b[3] - b[1]));
-    const ox = x0 + ((x1 - x0) - s * (b[2] - b[0])) / 2, oy = y0 + ((y1 - y0) - s * (b[3] - b[1])) / 2;
-    if (g.label) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
-      ctx.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0, y1 - y0);
-      ctx.fillStyle = C.muted; ctx.font = '11px Inter, sans-serif'; ctx.fillText(g.label, x0 + 6, y0 + 14);
-    }
-    g.rows.forEach((r, i) => {
-      const px = ox + (xy[i][0] - b[0]) * s, py = oy + (b[3] - xy[i][1]) * s;
-      (r[hi] ? top : base).push(px, py);
-    });
-  }
-  const size = state.state ? 2.6 : 1.7;
-  ctx.globalCompositeOperation = 'lighter';
-  const sparse = (base.length + top.length) / 2 < 6000;
-  ctx.fillStyle = `rgba(233,162,59,${sparse ? 0.75 : top.length ? 0.28 : 0.4})`;
-  for (let i = 0; i < base.length; i += 2) ctx.fillRect(base[i] - size / 2, base[i + 1] - size / 2, size, size);
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = sparse ? 'rgba(142,197,255,0.95)' : 'rgba(142,197,255,0.7)';
-  const s2 = sparse ? size + 0.6 : size;
-  for (let i = 0; i < top.length; i += 2) ctx.fillRect(top[i] - s2 / 2, top[i + 1] - s2 / 2, s2, s2);
-}
+const MAP_LAYERS = {
+  // colors match LAYER_COLORS in figures.py; 'all' is no highlight (every crash in amber)
+  all: { idx: null, label: 'All crashes', color: '#e9a23b', colorName: 'amber' },
+  drinking: { idx: 2, label: 'Drinking driver', phrase: 'involved a drinking driver', color: '#5aa2ff', colorName: 'blue' },
+  dark: { idx: 3, label: 'After dark', phrase: 'happened after dark', color: '#2dd4bf', colorName: 'teal' },
+  nonmotorist: { idx: 4, label: 'Pedestrian or cyclist killed', phrase: 'killed a pedestrian or cyclist', color: '#e879b9', colorName: 'pink' },
+};
+const HOLIDAYS = { '1-1': 'New Year’s Day', '5-27': 'Memorial Day', '7-4': 'Independence Day', '9-2': 'Labor Day', '10-31': 'Halloween', '11-28': 'Thanksgiving', '12-25': 'Christmas Day', '12-31': 'New Year’s Eve' };
+const hourName = (h) => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
 
-// ------------------------------------------------------------------ chart definitions
-// Each: id (matches /api/chart/<id>), title, span, render(body, d) -> optional insight HTML.
+function holidayStats(rows) {
+  const inRange = (m) => m >= state.m1 && m <= state.m2;
+  const wk = {};
+  rows.forEach((r) => { if (inRange(r[0])) (wk[r[2]] = wk[r[2]] || []).push(r[3]); });
+  const avg = {};
+  Object.keys(wk).forEach((k) => { avg[k] = wk[k].reduce((a, b) => a + b, 0) / wk[k].length; });
+  const hol = [];
+  let best = null;
+  rows.forEach((r) => {
+    if (!inRange(r[0])) return;
+    const h = HOLIDAYS[r[0] + '-' + r[1]];
+    if (h) hol.push({ h, diff: pct(r[3] - avg[r[2]], avg[r[2]]), dw: r[2] });
+    if (!best || r[3] > best.v) best = { v: r[3], dt: new Date(2024, r[0] - 1, r[1]) };
+  });
+  hol.sort((a, b) => b.diff - a.diff);
+  return { hol, best };
+}
+const onePair = (rows) => {
+  const one = rows.find((r) => r[0] === 'One vehicle') || ['One vehicle', 0, 0];
+  const multi = rows.find((r) => r[0] !== 'One vehicle') || ['Multiple vehicles', 0, 0];
+  return [pct(one[2], one[1]), pct(multi[2], multi[1])];
+};
+
+// Each chart: id (matches /api/chart/<id> and figures.py), title, grid span, and an
+// insight sentence computed from the same rows the figure was built from.
 const CHARTS = {
   overview: [
-    { id: 'map', title: 'A dot for every crash', span: '', hero: true,
+    { id: 'map', title: 'A dot for every crash', span: '', size: (w) => Math.round(w * 0.6) + 40,
       controls: () => `<div class="seg" role="group" aria-label="Highlight on map">${Object.entries(MAP_LAYERS).map(([k, v]) =>
-        `<button type="button" data-layer="${k}" aria-pressed="${state.highlight === k}">${esc(v.label)}</button>`).join('')}</div>`,
-      render(body, d) {
-        body.innerHTML = `<div class="map-wrap"><canvas aria-label="Map with one dot per fatal crash"></canvas></div>
-          <div class="legend"><span><span class="sw dot" style="background:${C.amber}"></span>Fatal crash</span>
-          <span><span class="sw dot" style="background:#8ec5ff"></span>${esc(MAP_LAYERS[state.highlight].label)}</span>
-          <span style="color:${C.muted}">${fmt(d.rows.length)} crashes with coordinates</span></div>`;
-        const canvas = $('canvas', body);
-        const redraw = () => drawMap(canvas, d.rows);
-        redraw();
-        if (this._ro) this._ro.disconnect();
-        this._ro = new ResizeObserver(redraw);
-        this._ro.observe(canvas.parentElement);
-        this._redraw = redraw;
-        const n = d.rows.length, k = d.rows.filter((r) => r[MAP_LAYERS[state.highlight].idx]).length;
-        return `No basemap: crash locations alone draw the cities and interstates. <b>${p1(pct(k, n))}%</b> of these crashes ${MAP_LAYERS[state.highlight].phrase} (blue dots).`;
+        `<button type="button" data-layer="${k}" aria-pressed="${state.highlight === k}" style="--layer:${v.color}"><span class="swatch" aria-hidden="true"></span>${esc(v.label)}</button>`).join('')}</div>`,
+      insight(d) {
+        const L = MAP_LAYERS[state.highlight], n = d.rows.length;
+        if (L.idx == null) return `Each dot is one of these <b>${fmt(n)}</b> crashes; together they trace the cities and interstates. Pick a layer to see where each kind of crash happens.`;
+        const k = d.rows.filter((r) => r[L.idx]).length;
+        return `<b>${p1(pct(k, n))}%</b> of these ${fmt(n)} crashes ${L.phrase} (<span style="color:${L.color};font-weight:600">${L.colorName} dots</span>); the other ${fmt(n - k)} are dimmed to gray.`;
       } },
-    { id: 'calendar', title: 'Which days of 2024 were deadliest?', span: 'span-6',
-      render(body, d) {
-        const rows = d.rows; // MONTH, DAY, DAY_WEEK, deaths
-        const inRange = (m) => m >= state.m1 && m <= state.m2;
-        const vals = rows.filter((r) => inRange(r[0])).map((r) => r[3]).filter((v) => v > 0);
-        const lo = Math.min(...vals), hi = Math.max(...vals);
-        const offset = rows[0][2] - 1;
-        const cell = 13, step = 16, L = 30, T = 20;
-        const HOL = { '1-1': 'New Year’s Day', '5-27': 'Memorial Day', '7-4': 'Independence Day', '9-2': 'Labor Day', '10-31': 'Halloween', '11-28': 'Thanksgiving', '12-25': 'Christmas Day', '12-31': 'New Year’s Eve' };
-        const wk = {}; rows.forEach((r) => { if (inRange(r[0])) (wk[r[2]] = wk[r[2]] || []).push(r[3]); });
-        const wkAvg = {}; Object.keys(wk).forEach((k) => { wkAvg[k] = wk[k].reduce((a, b) => a + b, 0) / wk[k].length; });
-        let s = svgOpen(L + 53 * step, T + 7 * step, 'Calendar heatmap of deaths per day in 2024');
-        ['Mon', 'Wed', 'Fri'].forEach((t, i) => { s += `<text x="${L - 6}" y="${T + (1 + 2 * i) * step + 10}" fill="${C.muted}" font-size="10" text-anchor="end">${t}</text>`; });
-        const hol = [];
-        let best = null;
-        rows.forEach((r, i) => {
-          const col = Math.floor((i + offset) / 7), row = (i + offset) % 7;
-          const dt = new Date(2024, r[0] - 1, r[1]);
-          if (r[1] === 1) s += `<text x="${L + col * step}" y="${T - 7}" fill="${C.muted}" font-size="10">${MON[r[0] - 1]}</text>`;
-          const h = HOL[r[0] + '-' + r[1]];
-          const active = inRange(r[0]);
-          const diff = active && wkAvg[r[2]] ? pct(r[3] - wkAvg[r[2]], wkAvg[r[2]]) : null;
-          if (h && active && diff != null) hol.push({ h, diff, deaths: r[3], dw: r[2] });
-          if (active && (!best || r[3] > best.v)) best = { v: r[3], dt };
-          const label = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-          s += `<rect x="${L + col * step}" y="${T + row * step}" width="${cell}" height="${cell}" rx="2.5" fill="${active ? rampColor(r[3], lo, hi) : C.empty}"
-            ${h && active ? `stroke="${C.ink}" stroke-width="1.6"` : ''} data-tip="${tip(label + (h ? ' · ' + h : ''), fmt(r[3]) + ' deaths', diff != null ? (diff >= 0 ? '+' : '') + p1(diff) + '% vs an average ' + DAYS[r[2] - 1] : '')}"/>`;
-        });
-        s += '</svg>';
-        hol.sort((a, b) => b.diff - a.diff);
-        body.innerHTML = `<div class="scroll-x"><div style="min-width:760px">${s}</div></div>
-          <div class="legend" style="justify-content:space-between">
-            <div class="holidays">${hol.slice(0, 6).map((x) => `<span>${esc(x.h)} <b class="${x.diff < 10 ? 'low' : ''}">${x.diff >= 0 ? '+' : ''}${Math.round(x.diff)}%</b></span>`).join('')}</div>
-            ${rampLegend(lo, hi, 'deaths')}
-          </div>`;
+    { id: 'calendar', title: 'Which days of 2024 were deadliest?', span: 'span-6', size: (w) => Math.round(w * 0.135) + 64,
+      insight(d) {
+        const { hol, best } = holidayStats(d.rows);
         if (!best) return '';
         const top = hol[0];
         return `Deadliest day: <b>${best.dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</b> (${fmt(best.v)} deaths).` +
           (top ? ` ${esc(top.h)} ran <b>${top.diff >= 0 ? '+' : ''}${p1(top.diff)}%</b> above an average ${DAYS[top.dw - 1]}. Outlined squares are holidays.` : '');
+      },
+      extra(d) {
+        const { hol } = holidayStats(d.rows);
+        return `<div class="holidays" style="margin-top:6px">${hol.slice(0, 6).map((x) => `<span>${esc(x.h)} <b class="${x.diff < 10 ? 'low' : ''}">${x.diff >= 0 ? '+' : ''}${Math.round(x.diff)}%</b></span>`).join('')}</div>`;
       } },
     { id: 'heat', title: 'When do fatal crashes happen?', span: 'span-4',
-      render(body, d) {
-        const grid = Array.from({ length: 7 }, () => Array(24).fill(0));
-        d.rows.forEach(([dw, h, n]) => { grid[dw - 1][h] = n; });
-        const flat = grid.flat().filter((v) => v > 0);
-        const lo = Math.min(...flat), hi = Math.max(...flat);
-        const W = 780, L = 42, T = 18, cw = (W - L) / 24, chh = 38;
-        let s = svgOpen(W, T + 7 * (chh + 3), 'Heatmap of fatal crashes by weekday and hour');
-        for (let h = 0; h < 24; h += 3) s += `<text x="${L + h * cw + 2}" y="12" fill="${C.muted}" font-size="10.5">${h === 0 ? '12a' : h === 12 ? '12p' : (h % 12) + (h < 12 ? 'a' : 'p')}</text>`;
-        let peak = { v: -1 }, low = { v: Infinity };
-        grid.forEach((row, dw) => {
-          s += `<text x="0" y="${T + dw * (chh + 3) + chh / 2 + 4}" fill="${C.muted}" font-size="11">${DAYS[dw].slice(0, 3)}</text>`;
-          row.forEach((v, h) => {
-            if (v > peak.v) peak = { v, dw, h };
-            if (v < low.v) low = { v, dw, h };
-            const hr = (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
-            s += `<rect x="${L + h * cw}" y="${T + dw * (chh + 3)}" width="${cw - 3}" height="${chh}" rx="4" fill="${rampColor(v, lo, hi)}" data-tip="${tip(DAYS[dw] + ' ' + hr, fmt(v) + ' fatal crashes')}"/>`;
-          });
-        });
-        body.innerHTML = `<div class="scroll-x"><div style="min-width:620px">${s}</div></div><div class="legend">${rampLegend(lo, hi, 'crashes per hour slot')}</div>`;
-        const hn = (h) => (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
-        return `Busiest hour of the week: <b>${DAYS[peak.dw]} ${hn(peak.h)}</b> (${fmt(peak.v)} crashes). Quietest: ${DAYS[low.dw]} ${hn(low.h)}.`;
+      insight(d) {
+        const s = [...d.rows].sort((a, b) => b[2] - a[2]);
+        const hi = s[0], lo = s[s.length - 1];
+        return `Busiest hour of the week: <b>${DAYS[hi[0] - 1]} ${hourName(hi[1])}</b> (${fmt(hi[2])} crashes). Quietest: ${DAYS[lo[0] - 1]} ${hourName(lo[1])}.`;
       } },
-    { id: 'vehstates', title: 'Most vehicles in fatal crashes', span: 'span-2',
-      render(body, d) {
-        const items = d.rows.map(([code, name, n]) => ({ label: name, value: n, display: fmt(n), selected: String(code) === String(state.state),
-          color: String(code) === String(state.state) ? C.orange : C.blue, click: code, tip: tip(name, fmt(n) + ' vehicles', 'Click to filter the dashboard') }));
-        body.innerHTML = hbars(items) + `<p class="note">Raw counts follow population and miles driven, not road danger. Click a state to filter.</p>`;
+    { id: 'vehstates', title: 'Most vehicles in fatal crashes', span: 'span-2', clickState: true,
+      insight(d) {
         const [a, b, c] = d.rows;
-        return a ? `<b>${esc(a[1])}</b> leads with ${fmt(a[2])} vehicles, then ${esc(b ? b[1] : '')}${c ? ' and ' + esc(c[1]) : ''}.` : '';
-      } },
+        return `<b>${esc(a[1])}</b> leads with ${fmt(a[2])} vehicles${b ? ', then ' + esc(b[1]) : ''}${c ? ' and ' + esc(c[1]) : ''}.`;
+      },
+      extra: () => '<p class="note">Raw counts follow population and miles driven, not road danger. Click a bar to filter by that state.</p>' },
     { id: 'monthly', title: 'Deaths by month', span: 'span-6',
-      render(body, d) {
-        const byM = {}; d.rows.forEach(([m, c, dd]) => { byM[m] = { c, d: dd }; });
+      insight(d) {
         const vals = d.rows.map((r) => r[2]);
-        const max = Math.max(...vals, 1), min = Math.min(...vals);
-        const W = 1000, H = 220, L = 44, B = 26, T = 22, bw = (W - L) / 12;
-        const yMax = Math.ceil(max / 1000) * 1000;
-        let s = svgOpen(W, H, 'Bar chart of deaths by month') + `<text x="0" y="10" fill="${C.muted}" font-size="11">Deaths</text>`;
-        for (let g = 0; g <= 4; g++) { const v = (yMax * g) / 4, y = T + (H - T - B) * (1 - v / yMax); s += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="${g ? C.grid : C.axis}"/><text x="${L - 8}" y="${y + 4}" fill="${C.muted}" font-size="11" text-anchor="end">${fmt(v)}</text>`; }
-        for (let m = 1; m <= 12; m++) {
-          const v = byM[m] ? byM[m].d : 0, h = ((H - T - B) * v) / yMax, x = L + (m - 1) * bw + bw * 0.18;
-          const isMax = v === max && v > 0, isMin = v === min && v > 0 && d.rows.length > 1;
-          s += `<rect x="${x}" y="${H - B - h}" width="${bw * 0.64}" height="${Math.max(h, 0)}" rx="4" fill="${isMax ? C.amber : C.blue}" data-tip="${tip(MONTHS[m - 1], fmt(v) + ' deaths', byM[m] ? fmt(byM[m].c) + ' crashes' : '')}"/>`;
-          if (isMax || isMin) s += `<text x="${x + bw * 0.32}" y="${H - B - h - 7}" fill="${C.ink}" font-size="12" text-anchor="middle">${fmt(v)}</text>`;
-          s += `<text x="${x + bw * 0.32}" y="${H - 8}" fill="${C.muted}" font-size="11" text-anchor="middle">${MON[m - 1]}</text>`;
-        }
-        body.innerHTML = s + '</svg>';
-        const mx = d.rows.find((r) => r[2] === max), mn = d.rows.find((r) => r[2] === min);
-        return mx ? `Deaths peak in <b>${MONTHS[mx[0] - 1]}</b> (${fmt(max)}) and are lowest in ${MONTHS[mn[0] - 1]} (${fmt(min)}).` : '';
+        const mx = d.rows.find((r) => r[2] === Math.max(...vals)), mn = d.rows.find((r) => r[2] === Math.min(...vals));
+        return `Deaths peak in <b>${MONTHS[mx[0] - 1]}</b> (${fmt(mx[2])}) and are lowest in ${MONTHS[mn[0] - 1]} (${fmt(mn[2])}).`;
       } },
   ],
   behavior: [
-    { id: 'tilemap', title: 'Where do fatal crashes involve a drinking driver?', span: 'span-4',
-      render(body, d) {
-        const rows = d.rows.map(([code, n, k]) => ({ code, ab: FIPS[code], n, k, p: pct(k, n) })).filter((r) => r.ab);
-        const solid = rows.filter((r) => r.n >= 30);
-        const ps = (solid.length ? solid : rows).map((r) => r.p);
-        const lo = Math.min(...ps), hi = Math.max(...ps);
-        body.innerHTML = `<div class="tiles">${rows.map((r) => {
-          const [c, rr] = TILE_POS[r.ab];
-          const col = rampColor(Math.max(r.p, lo + 0.0001), lo, hi);
-          const light = col === RAMP[4] || col === RAMP[5];
-          return `<button type="button" class="tile${String(r.code) === String(state.state) ? ' sel' : ''}" data-state="${r.code}" style="grid-column:${c};grid-row:${rr};background:${col};color:${light ? '#0b0b0b' : C.ink}"
-            data-tip="${tip(stateName(r.code) || r.ab, p1(r.p) + '% of ' + fmt(r.n) + ' fatal crashes', fmt(r.k) + ' with a drinking driver', r.n < 30 ? 'Small sample' : '', 'Click to filter')}"><b>${r.ab}</b><small>${Math.round(r.p)}%</small></button>`;
-        }).join('')}</div><div class="legend">${rampLegend(Math.round(lo) + '%', Math.round(hi) + '%', 'of crashes')}<span style="color:${C.muted}">Click a state to filter every chart</span></div>`;
-        const sorted = [...(solid.length ? solid : rows)].sort((a, b) => b.p - a.p);
-        if (!sorted.length) return '';
+    { id: 'tilemap', title: 'Where do fatal crashes involve a drinking driver?', span: 'span-4', clickState: true, size: (w) => Math.round(w * 0.6) + 10,
+      insight(d) {
+        const rows = d.rows.map(([code, name, n, k]) => ({ name, n, k, p: pct(k, n) }));
+        const solid = rows.filter((r) => r.n >= 30).sort((a, b) => b.p - a.p);
         const tot = rows.reduce((a, r) => [a[0] + r.k, a[1] + r.n], [0, 0]);
-        return `<b>${p1(pct(tot[0], tot[1]))}%</b> of fatal crashes involved a police-reported drinking driver. Highest: <b>${esc(stateName(sorted[0].code))}</b> (${p1(sorted[0].p)}%); lowest: ${esc(stateName(sorted[sorted.length - 1].code))} (${p1(sorted[sorted.length - 1].p)}%).`;
-      } },
-    { id: 'wrongway', title: 'The wrong-way clock', span: 'span-2',
-      render(body, d) {
-        const byH = Array.from({ length: 24 }, () => [0, 0]);
-        d.rows.forEach(([h, n, k]) => { byH[h] = [k, n - k]; });
-        const maxT = Math.max(1, ...byH.map((x) => x[0] + x[1]));
-        const cx = 180, cy = 180, r0 = 40, rM = 140;
-        const rad = (v) => r0 + (v / maxT) * (rM - r0);
-        const pt = (r, a) => { const t = (a * Math.PI) / 180; return (cx + r * Math.cos(t)).toFixed(1) + ' ' + (cy + r * Math.sin(t)).toFixed(1); };
-        const sector = (ra, rb, a1, a2) => `M${pt(rb, a1)}A${rb} ${rb} 0 0 1 ${pt(rb, a2)}L${pt(ra, a2)}A${ra} ${ra} 0 0 0 ${pt(ra, a1)}Z`;
-        const total = byH.reduce((a, x) => a + x[0] + x[1], 0);
-        let s = svgOpen(360, 360, 'Radial chart of wrong-way crashes by hour of day');
-        [0.5, 1].forEach((f) => { s += `<circle cx="${cx}" cy="${cy}" r="${rad(maxT * f)}" fill="none" stroke="${C.grid}"/>`; });
-        byH.forEach(([k, o], h) => {
-          const a1 = -90 + h * 15 + 1.2, a2 = -90 + (h + 1) * 15 - 1.2, rd = rad(k), rt = rad(k + o);
-          const hr = (h % 12 || 12) + (h < 12 ? ' am' : ' pm');
-          const t = tip(hr, fmt(k + o) + ' wrong-way crashes', fmt(k) + ' with a drinking wrong-way driver (' + Math.round(pct(k, k + o)) + '%)');
-          if (k) s += `<path d="${sector(r0, rd, a1, a2)}" fill="${C.orange}" stroke="${C.surface}" stroke-width="1" data-tip="${t}"/>`;
-          if (o) s += `<path d="${sector(rd, rt, a1, a2)}" fill="${C.blue}" stroke="${C.surface}" stroke-width="1" data-tip="${t}"/>`;
-        });
-        s += `<text x="180" y="13" fill="${C.muted}" font-size="11.5" text-anchor="middle">midnight</text><text x="354" y="184" fill="${C.muted}" font-size="11.5" text-anchor="end">6 am</text>
-          <text x="180" y="356" fill="${C.muted}" font-size="11.5" text-anchor="middle">noon</text><text x="6" y="184" fill="${C.muted}" font-size="11.5">6 pm</text>
-          <text x="180" y="184" fill="${C.ink}" font-size="22" font-weight="700" text-anchor="middle" font-family="Space Grotesk, sans-serif">${fmt(total)}</text>
-          <text x="180" y="201" fill="${C.muted}" font-size="11" text-anchor="middle">crashes</text></svg>`;
-        body.innerHTML = `<div style="max-width:380px;margin:0 auto">${s}</div><div class="legend" style="justify-content:center">
-          <span><span class="sw" style="background:${C.orange}"></span>Wrong-way driver drinking</span><span><span class="sw" style="background:${C.blue}"></span>Not reported drinking</span></div>`;
-        const night = byH.slice(0, 5).reduce((a, x) => [a[0] + x[0], a[1] + x[0] + x[1]], [0, 0]);
-        const all = byH.reduce((a, x) => [a[0] + x[0], a[1] + x[0] + x[1]], [0, 0]);
-        return night[1] ? `Between midnight and 5 am, <b>${Math.round(pct(night[0], night[1]))}%</b> of wrong-way crashes had a drinking wrong-way driver (all hours: ${Math.round(pct(all[0], all[1]))}%).` : 'No wrong-way crashes match these filters.';
+        if (!solid.length) return '';
+        return `<b>${p1(pct(tot[0], tot[1]))}%</b> of fatal crashes involved a police-reported drinking driver. Highest: <b>${esc(solid[0].name)}</b> (${p1(solid[0].p)}%); lowest: ${esc(solid[solid.length - 1].name)} (${p1(solid[solid.length - 1].p)}%).`;
+      },
+      extra: () => '<p class="note">Hover a state for its numbers; click one to filter every chart. Small Northeast states are labeled on hover only.</p>' },
+    { id: 'wrongway', title: 'The wrong-way clock', span: 'span-2', size: (w) => Math.min(440, Math.max(300, Math.round(w * 0.95))),
+      insight(d) {
+        const night = d.rows.filter((r) => r[0] < 5).reduce((a, r) => [a[0] + r[2], a[1] + r[1]], [0, 0]);
+        const all = d.rows.reduce((a, r) => [a[0] + r[2], a[1] + r[1]], [0, 0]);
+        return night[1] ? `Between midnight and 5 am, <b>${Math.round(pct(night[0], night[1]))}%</b> of wrong-way crashes had a drinking wrong-way driver (all hours: ${Math.round(pct(all[0], all[1]))}%).` : 'No wrong-way crashes between midnight and 5 am under these filters.';
       } },
     { id: 'dwi', title: 'Repeat offenders', span: 'span-2',
-      render(body, d) {
-        body.innerHTML = `<div class="bigbars">${d.rows.map(([g, n, drink, tested, bac]) => {
-          const p = pct(bac, tested);
-          return `<div class="bigbar" data-tip="${tip(g, fmt(tested) + ' tested drivers', fmt(bac) + ' at BAC 0.08+', p1(pct(drink, n)) + '% police-reported drinking')}">
-            <div class="top"><span>${esc(g)}</span><span class="num">${tested >= 5 ? p1(p) + '%' : '–'}</span></div>
-            <div class="track"><div class="fill" style="width:${tested >= 5 ? p : 0}%;background:${g.startsWith('No') ? C.blue : C.orange}"></div></div>
-            <div class="sub">${fmt(tested)} tested of ${fmt(n)} drivers${tested < 5 ? ' · too few tested' : ''}</div></div>`;
-        }).join('')}</div><p class="note">Share of BAC-tested drivers at 0.08 or higher.</p>`;
+      insight(d) {
         const none = d.rows.find((r) => r[0].startsWith('No')), one = d.rows.find((r) => r[0].startsWith('1'));
-        if (!none || !one || !none[3] || !one[3]) return '';
+        if (!none || !one || !none[3] || !one[3] || !none[4]) return '';
         return `Tested drivers with a prior DWI were legally drunk <b>${(pct(one[4], one[3]) / pct(none[4], none[3])).toFixed(1)}×</b> as often as drivers with none.`;
       } },
     { id: 'alcdrug', title: 'Alcohol, drugs, or both?', span: 'span-4',
-      render(body, d) {
-        const colors = [C.aqua, C.orange, C.blue, C.gray];
+      insight(d) {
         const total = d.rows.reduce((a, r) => a + r[1], 0);
-        if (!total) { body.innerHTML = '<div class="empty">No drivers tested for both match these filters.</div>'; return ''; }
-        body.innerHTML = `<div class="stack" role="img" aria-label="${esc(d.rows.map((r) => r[0] + ' ' + p1(pct(r[1], total)) + '%').join(', '))}">${d.rows.map((r, i) => {
-          const p = pct(r[1], total);
-          return `<div style="width:${p}%;background:${colors[i]}" data-tip="${tip(r[0], fmt(r[1]) + ' drivers', p1(p) + '% of tested drivers')}">${p >= 7 ? Math.round(p) + '%' : ''}</div>`;
-        }).join('')}</div>
-        <div class="legend">${d.rows.map((r, i) => `<span><span class="sw" style="background:${colors[i]}"></span>${esc(r[0])} · ${fmt(r[1])}</span>`).join('')}</div>
-        <p class="note">Built with INTERSECT and EXCEPT. ${fmt(total)} drivers were tested for both. A positive drug test shows presence, not impairment.</p>`;
-        return `<b>${p1(pct(d.rows[0][1], total))}%</b> of drivers tested for both were over the legal limit and drug-positive at the same time.`;
-      } },
+        return total ? `<b>${p1(pct(d.rows[0][1], total))}%</b> of the ${fmt(total)} drivers tested for both were over the legal limit and drug-positive at the same time.` : 'No drivers tested for both match these filters.';
+      },
+      extra: () => '<p class="note">Built with INTERSECT and EXCEPT. A positive drug test shows presence, not impairment.</p>' },
     { id: 'combos', title: 'Drinking and speeding after dark', span: 'span-4',
-      render(body, d) {
-        const order = ['Drinking + speeding', 'Drinking only', 'Speeding only', 'Neither'];
-        const get = (light, rf) => (d.rows.find((r) => r[0] === light && r[1] === rf) || [0, 0, 0, 0])[3];
-        const max = Math.max(1, ...d.rows.filter((r) => r[1] !== 'All crashes').map((r) => r[3])) * 1.1;
-        body.innerHTML = `<div class="legend" style="margin:0 0 14px"><span><span class="sw" style="background:${C.orange}"></span>Daylight</span><span><span class="sw" style="background:${C.blue}"></span>Dark</span></div>
-          <div class="hbars">${order.map((rf) => {
-            const a = get('Daylight', rf), b = get('Dark', rf);
-            return `<div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center"><span>${rf}</span><div style="display:grid;gap:4px">
-              ${[[a, C.orange, 'Daylight'], [b, C.blue, 'Dark']].map(([v, col, nm]) => `<div style="display:flex;align-items:center;gap:8px"><div class="fill" style="height:13px;width:${(100 * v) / max}%;background:${col};border-radius:0 4px 4px 0" data-tip="${tip(rf + ' · ' + nm, p1(v) + '% of ' + nm.toLowerCase() + ' crashes')}"></div><span style="font-size:12px;color:${C.ink2}">${p1(v)}%</span></div>`).join('')}
-            </div></div>`;
-          }).join('')}</div><p class="note">From the saved view <code>v_crash_facts</code>, with WITH ROLLUP subtotals. Dawn, dusk and unknown light are excluded.</p>`;
-        const a = get('Daylight', order[0]), b = get('Dark', order[0]);
+      insight(d) {
+        const get = (l) => (d.rows.find((r) => r[0] === l && r[1] === 'Drinking + speeding') || [0, 0, 0, 0])[3];
+        const a = get('Daylight'), b = get('Dark');
         return `After dark, <b>${p1(b)}%</b> of fatal crashes involve both drinking and speeding, versus ${p1(a)}% in daylight${a ? ` (${(b / a).toFixed(1)}×)` : ''}.`;
-      } },
+      },
+      extra: () => '<p class="note">From the saved view <code>v_crash_facts</code> with WITH ROLLUP subtotals. Dawn, dusk and unknown light are left out.</p>' },
     { id: 'speeding', title: 'Speeding alone', span: 'span-2',
-      render(body, d) {
-        const one = d.rows.find((r) => r[0] === 'One vehicle') || ['One vehicle', 0, 0], multi = d.rows.find((r) => r[0] !== 'One vehicle') || ['Multiple vehicles', 0, 0];
-        const a = pct(one[2], one[1]), b = pct(multi[2], multi[1]);
-        body.innerHTML = pairBars({ label: 'One vehicle', value: a, color: C.orange, tip: tip('One-vehicle crashes', fmt(one[2]) + ' of ' + fmt(one[1]) + ' vehicles speeding') },
-                                  { label: 'Multiple vehicles', value: b, color: C.blue, tip: tip('Multi-vehicle crashes', fmt(multi[2]) + ' of ' + fmt(multi[1]) + ' vehicles speeding') }) +
-          '<p class="note">Share of vehicles (with known speeding status) that were speed-related, by crash type.</p>';
+      insight(d) {
+        const [a, b] = onePair(d.rows);
         return b ? `Vehicles in one-vehicle crashes were speeding <b>${(a / b).toFixed(1)}×</b> as often (${p1(a)}% vs ${p1(b)}%).` : '';
       } },
   ],
   survival: [
-    { id: 'seatbelt', title: 'Out of every 100 car occupants…', span: 'span-3',
-      render(body, d) {
-        const g = (name) => d.rows.find((r) => r[0] === name) || [name, 0, 0, 0];
-        const b = g('Belted'), u = g('Unbelted');
-        const pb = pct(b[2], b[1]), pu = pct(u[2], u[1]);
-        const grid = (p, col) => `<div class="unit-grid">${Array.from({ length: 100 }, (_, i) => `<i style="background:${i < Math.round(p) ? col : '#2a3140'}"></i>`).join('')}</div>`;
-        body.innerHTML = `<div class="units">
-          <div class="unit" data-tip="${tip('Wearing a seat belt', fmt(b[2]) + ' of ' + fmt(b[1]) + ' died (' + p1(pb) + '%)', p1(pct(b[3], b[1])) + '% ejected')}">${grid(pb, C.blue)}<div><div class="num">${Math.round(pb)} died</div><div class="sub">wearing a seat belt · ${p1(pct(b[3], b[1]))}% ejected</div></div></div>
-          <div class="unit" data-tip="${tip('No restraint', fmt(u[2]) + ' of ' + fmt(u[1]) + ' died (' + p1(pu) + '%)', p1(pct(u[3], u[1])) + '% ejected')}">${grid(pu, C.orange)}<div><div class="num">${Math.round(pu)} died</div><div class="sub">no restraint · ${p1(pct(u[3], u[1]))}% ejected</div></div></div>
-        </div><div class="legend" style="justify-content:center"><span><span class="sw dot" style="background:${C.blue}"></span>Died, belted</span><span><span class="sw dot" style="background:${C.orange}"></span>Died, unbelted</span><span><span class="sw dot" style="background:#2a3140"></span>Survived</span></div>`;
+    { id: 'seatbelt', title: 'Out of every 100 car occupants…', span: 'span-3', size: (w) => Math.min(520, Math.round(w * 0.6) + 50),
+      insight(d) {
+        const g = (n) => d.rows.find((r) => r[0] === n) || [n, 0, 0, 0];
+        const b = g('Belted'), u = g('Unbelted'), pb = pct(b[2], b[1]), pu = pct(u[2], u[1]);
         return pb ? `Unbelted occupants were <b>${(pu / pb).toFixed(1)}×</b> as likely to die (${p1(pu)}% vs ${p1(pb)}%), and ${p1(pct(u[3], u[1]))}% were thrown from the vehicle.` : '';
       } },
     { id: 'vehage', title: 'Newer cars, more survivors', span: 'span-3',
-      render(body, d) {
-        const labels = ['2004 or older', '2005–09', '2010–14', '2015–19', '2020–25'];
-        const byB = {}; d.rows.forEach((r) => { byB[r[0]] = r; });
-        const val = (i, k, n) => { const r = byB[i + 1]; return r && r[n] >= 10 ? pct(r[k], r[n]) : null; };
-        const belted = labels.map((_, i) => val(i, 3, 2)), unbelted = labels.map((_, i) => val(i, 5, 4));
-        const top = Math.max(40, ...belted.filter((v) => v != null), ...unbelted.filter((v) => v != null));
-        body.innerHTML = lineChart({ label: 'Share of occupants killed by vehicle model year, belted vs unbelted', xLabels: labels, yMax: Math.ceil(top / 20) * 20,
-          series: [{ name: 'No belt', color: C.orange, values: unbelted, tips: labels.map((_, i) => byB[i + 1] ? fmt(byB[i + 1][4]) + ' unbelted occupants' : '') },
-                   { name: 'Belted', color: C.blue, values: belted, tips: labels.map((_, i) => byB[i + 1] ? fmt(byB[i + 1][2]) + ' belted occupants' : '') }] }) +
-          `<div class="legend"><span><span class="sw dot" style="background:${C.orange}"></span>No restraint</span><span><span class="sw dot" style="background:${C.blue}"></span>Seat belt</span>
-           <span style="color:${C.muted}">Share of car occupants killed, by the vehicle’s model year</span></div>`;
-        const f = belted.find((v) => v != null), l = [...belted].reverse().find((v) => v != null);
-        return f != null ? `Even wearing a belt, the death rate falls from <b>${p1(f)}%</b> in 2004-or-older vehicles to <b>${p1(l)}%</b> in the newest ones.` : '';
+      insight(d) {
+        const v = d.rows.filter((r) => r[2] >= 10).map((r) => pct(r[3], r[2]));
+        return v.length > 1 ? `Even wearing a belt, the death rate falls from <b>${p1(v[0])}%</b> in the oldest vehicles to <b>${p1(v[v.length - 1])}%</b> in the newest.` : '';
       } },
     { id: 'timing', title: 'Rural victims die at the scene', span: 'span-4',
-      render(body, d) {
-        const names = ['At the scene', 'On the way to hospital', 'Within 1 hour at hospital', '1–23 hours later', '1+ days later'];
-        const cols = [C.orange, '#86b6ef', '#5598e7', '#2a78d6', '#1c5cab'];
-        const areas = { 1: 'Rural', 2: 'Urban' };
-        const byA = {}; d.rows.forEach(([a, b, n, p]) => { (byA[a] = byA[a] || {})[b] = { n, p }; });
-        body.innerHTML = Object.keys(byA).map((a) => `<div class="stack-row"><span>${areas[a]}</span><div class="stack">${[1, 2, 3, 4, 5].map((b) => {
-          const v = byA[a][b] || { n: 0, p: 0 };
-          return `<div style="width:${v.p}%;background:${cols[b - 1]}" data-tip="${tip(areas[a] + ' · ' + names[b - 1], fmt(v.n) + ' deaths (' + p1(v.p) + '%)')}">${v.p >= 8 ? Math.round(v.p) + '%' : ''}</div>`;
-        }).join('')}</div></div>`).join('') + `<div class="legend" style="padding-left:84px">${names.map((n, i) => `<span><span class="sw" style="background:${cols[i]}"></span>${n}</span>`).join('')}</div>`;
-        const r = byA[1] && byA[1][1], u = byA[2] && byA[2][1];
-        const alive = (a) => byA[a] ? [3, 4, 5].reduce((s, b) => s + (byA[a][b] ? byA[a][b].p : 0), 0) : 0;
-        if (r && u) return `<b>${p1(r.p)}%</b> of rural victims died at the scene vs ${p1(u.p)}% of urban victims. ${p1(alive(2))}% of urban victims reached a hospital alive, vs ${p1(alive(1))}% rural.`;
-        return r ? `${p1(r.p)}% of these rural victims died at the scene.` : u ? `${p1(u.p)}% of these urban victims died at the scene.` : '';
+      insight(d) {
+        const by = {};
+        d.rows.forEach(([a, b, n, p]) => { (by[a] = by[a] || {})[b] = p; });
+        const alive = (a) => [3, 4, 5].reduce((s, b) => s + ((by[a] || {})[b] || 0), 0);
+        if (by[1] && by[2]) return `<b>${p1(by[1][1] || 0)}%</b> of rural victims died at the scene vs ${p1(by[2][1] || 0)}% of urban victims. ${p1(alive(2))}% of urban victims reached a hospital alive, vs ${p1(alive(1))}% rural.`;
+        const a = by[1] ? 1 : 2;
+        return `${p1((by[a] || {})[1] || 0)}% of these ${a === 1 ? 'rural' : 'urban'} victims died at the scene.`;
       } },
     { id: 'ems', title: 'Waiting for EMS', span: 'span-2',
-      render(body, d) {
-        const areas = { 1: 'Rural', 2: 'Urban' };
-        const max = Math.max(15, ...d.rows.map((r) => r[2])) * 1.1;
-        body.innerHTML = `<div class="bigbars">${d.rows.map(([a, n, avg, med]) => `<div class="bigbar" data-tip="${tip(areas[a], 'Median ' + med + ' min · average ' + avg + ' min', fmt(n) + ' crashes with valid times')}">
-          <div class="top"><span>${areas[a]}</span><span class="num">${Math.round(med)} min</span></div>
-          <div class="track"><div class="fill" style="width:${(100 * med) / max}%;background:${C.blue}"></div></div>
-          <div class="sub">average ${avg} min · ${fmt(n)} crashes</div></div>`).join('')}</div><p class="note">Median minutes from EMS notification to arrival (MySQL has no MEDIAN(), so it uses ROW_NUMBER()).</p>`;
+      insight(d) {
         const r = d.rows.find((x) => x[0] === 1), u = d.rows.find((x) => x[0] === 2);
         return r && u ? `EMS takes <b>${Math.round(r[3] - u[3])} minutes longer</b> to reach rural crashes (median ${Math.round(r[3])} vs ${Math.round(u[3])}).` : '';
-      } },
+      },
+      extra: () => '<p class="note">MySQL has no MEDIAN(), so q03 finds the middle value with ROW_NUMBER().</p>' },
     { id: 'nonmotor', title: 'Walking at night', span: 'span-3',
-      render(body, d) {
-        const items = d.rows.map(([t, n, k]) => ({ label: t, value: pct(k, n), display: p1(pct(k, n)) + '%', tip: tip(t, fmt(k) + ' of ' + fmt(n) + ' people were pedestrians or cyclists') }));
-        body.innerHTML = hbars(items, { max: Math.max(1, ...items.map((i) => i.value)) * 1.1 }) + `<p class="note">Share of everyone in a fatal crash who was not in a vehicle.</p>`;
-        const s = [...items].sort((a, b) => b.value - a.value);
-        return s.length > 1 ? `Pedestrians and cyclists are <b>${p1(s[0].value)}%</b> of people in ${esc(s[0].label.split(' (')[0].toLowerCase())} crashes vs ${p1(s[s.length - 1].value)}% in the ${esc(s[s.length - 1].label.split(' (')[0].toLowerCase())}.` : '';
+      insight(d) {
+        const s = d.rows.map((r) => [r[0], pct(r[2], r[1])]).sort((a, b) => b[1] - a[1]);
+        return s.length > 1 ? `Pedestrians and cyclists are <b>${p1(s[0][1])}%</b> of people in ${esc(s[0][0].split(' (')[0].toLowerCase())} crashes vs ${p1(s[s.length - 1][1])}% in the ${esc(s[s.length - 1][0].split(' (')[0].toLowerCase())}.` : '';
       } },
     { id: 'bodies', title: 'What hits pedestrians and cyclists', span: 'span-3',
-      render(body, d) {
-        const short = (s) => s.replace(/\s*\(.*$/, '').replace(/,.*$/, '');
-        const items = d.rows.map(([b, n]) => ({ label: short(b), value: n, display: fmt(n), tip: tip(b, fmt(n) + ' vehicles') }));
-        body.innerHTML = hbars(items) + `<p class="note">Vehicles in crashes where someone outside a vehicle was involved.</p>`;
-        return items.length ? `Everyday vehicles lead, not big rigs: <b>${esc(items[0].label)}</b>${items[1] ? ', then ' + esc(items[1].label) : ''}${items[2] ? ' and ' + esc(items[2].label) : ''}.` : '';
+      insight(d) {
+        const short = (s) => s.split(' (')[0].split(',')[0];
+        const [a, b, c] = d.rows;
+        return a ? `Everyday vehicles lead, not big rigs: <b>${esc(short(a[0]))}</b>${b ? ', then ' + esc(short(b[0])) : ''}${c ? ' and ' + esc(short(c[0])) : ''}.` : '';
       } },
     { id: 'weather', title: 'Deadlier weather', span: 'span-3',
-      render(body, d) {
-        const overall = d.rows.length ? d.rows[0][4] : 1;
-        const vals = d.rows.map((r) => r[3]).concat(overall);
-        const lo = Math.floor((Math.min(...vals) - 0.02) * 50) / 50, hi = Math.ceil((Math.max(...vals) + 0.02) * 50) / 50;
-        const x = (v) => (100 * (v - lo)) / (hi - lo);
-        body.innerHTML = `<div style="display:grid;gap:12px">${d.rows.map(([w, n, dd, dpc]) => `
-          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:10px;align-items:center" data-tip="${tip(w, dpc + ' deaths per crash', fmt(n) + ' crashes · ' + fmt(dd) + ' deaths', n < 100 ? 'Small sample' : '')}">
-            <span style="font-size:13px">${esc(w)}</span>
-            <div style="position:relative;height:16px"><div style="position:absolute;left:0;right:0;top:7px;height:2px;background:${C.grid}"></div>
-              <div style="position:absolute;top:0;bottom:0;left:${x(overall)}%;width:1px;background:${C.muted}"></div>
-              <div style="position:absolute;top:2px;left:${x(dpc)}%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:${dpc > overall ? C.orange : C.muted};box-shadow:0 0 0 2px ${C.surface}"></div></div>
-            <span style="font-size:13px;color:${C.ink2};text-align:right">${Number(dpc).toFixed(2)}</span></div>`).join('')}</div>
-          <div style="display:grid;grid-template-columns:150px minmax(0,1fr) 46px;gap:10px;margin-top:6px;font-size:11px;color:${C.muted}"><span></span>
-            <span style="position:relative;height:14px">${[lo, (lo + hi) / 2, hi].map((t, i) => `<span style="position:absolute;left:${x(t)}%;transform:translateX(${i === 0 ? '0' : i === 2 ? '-100%' : '-50%'})">${t.toFixed(2)}</span>`).join('')}</span><span></span></div>
-          <div class="legend"><span><span class="sw dot" style="background:${C.orange}"></span>Above average</span><span><span class="sw dot" style="background:${C.muted}"></span>At or below average</span>
-            <span style="color:${C.muted}">Deaths per crash · thin line = average of all weather (${Number(overall).toFixed(3)})</span></div>`;
+      insight(d) {
+        const overall = d.rows[0][4];
         const above = d.rows.filter((r) => r[3] > overall && r[1] >= 50);
         return above.length ? `<b>${esc(above[0][0])}</b> crashes kill ${Number(above[0][3]).toFixed(2)} people per crash vs ${Number(overall).toFixed(2)} on average.` : 'No common weather type is above average under these filters.';
       } },
     { id: 'rollover', title: 'Rolling over', span: 'span-3',
-      render(body, d) {
-        const one = d.rows.find((r) => r[0] === 'One vehicle') || ['One vehicle', 0, 0], multi = d.rows.find((r) => r[0] !== 'One vehicle') || ['Multiple vehicles', 0, 0];
-        const a = pct(one[2], one[1]), b = pct(multi[2], multi[1]);
-        body.innerHTML = pairBars({ label: 'One vehicle', value: a, color: C.orange, tip: tip('One-vehicle crashes', fmt(one[2]) + ' of ' + fmt(one[1]) + ' vehicles rolled over') },
-                                  { label: 'Multiple vehicles', value: b, color: C.blue, tip: tip('Multi-vehicle crashes', fmt(multi[2]) + ' of ' + fmt(multi[1]) + ' vehicles rolled over') }) +
-          '<p class="note">Share of vehicles that rolled over, by crash type.</p>';
+      insight(d) {
+        const [a, b] = onePair(d.rows);
         return b ? `Vehicles in one-vehicle crashes rolled over <b>${(a / b).toFixed(1)}×</b> as often (${p1(a)}% vs ${p1(b)}%).` : '';
       } },
   ],
@@ -560,8 +265,39 @@ async function loadChart(def, gen) {
     if (gen !== generation) return;
     def.data = d;
     let insight = '';
-    if (!d.rows.length) body.innerHTML = '<div class="empty">No crashes match these filters.</div>';
-    else insight = def.render(body, d) || '';
+    const old = $('.plot', body);
+    if (old) Plotly.purge(old);
+    if (!d.rows.length || !d.figure) {
+      body.innerHTML = '<div class="empty">No crashes match these filters.</div>';
+    } else {
+      body.innerHTML = `<div class="plot" role="img" aria-label="${esc(def.title)}"></div>${def.extra ? def.extra(d) : ''}`;
+      const plot = $('.plot', body);
+      if (def.id === 'map') setMapLayer(d.figure.data);
+      const fixedH = d.figure.layout.height || 300;
+      const heightFor = (w) => (def.size ? Math.max(220, def.size(w)) : fixedH);
+      plot.style.height = heightFor(plot.clientWidth) + 'px';
+      delete d.figure.layout.height;
+      d.figure.layout.autosize = true;
+      await Plotly.react(plot, d.figure.data, d.figure.layout, PLOTLY_CONFIG);
+      if (def._ro) def._ro.disconnect();
+      let lastW = plot.clientWidth;
+      def._ro = new ResizeObserver(() => {
+        const w = plot.clientWidth;
+        if (!w || Math.abs(w - lastW) < 2) return;
+        lastW = w;
+        plot.style.height = heightFor(w) + 'px';
+        Plotly.Plots.resize(plot);
+      });
+      def._ro.observe(plot);
+      if (def.clickState) {
+        plot.on('plotly_click', (ev) => {
+          const pt = ev.points && ev.points[0];
+          const code = pt && (pt.customdata ?? (pt.data && pt.data.meta));
+          if (code) { setFilter({ state: String(code) === String(state.state) ? '' : String(code) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+      }
+      insight = def.insight(d) || '';
+    }
     $('#ins-' + def.id).innerHTML = insight || '&nbsp;';
     $('#who-' + def.id).textContent = '· ' + d.member;
     $('#meta-' + def.id).innerHTML = `Live query · <code>${esc(d.sources.map((s) => s.name).join(' + '))}</code> · ${fmt(d.rows.length)} row${d.rows.length === 1 ? '' : 's'} · ${d.ms} ms`;
@@ -723,17 +459,30 @@ document.addEventListener('click', (e) => {
   if (layer) {
     state.highlight = layer.dataset.layer;
     $$('[data-layer]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.layer === state.highlight)));
-    const def = CHARTS.overview[0];
-    if (def.data) $('#ins-map').innerHTML = def.render($('#body-map'), def.data);
-    return;
+    const def = CHARTS.overview[0], plot = $('#body-map .plot');
+    if (def.data && plot) {
+      // traces 1-3 are the three highlight layers; show only the chosen one
+      setMapLayer(plot.data);
+      Plotly.restyle(plot, { visible: plot.data.map((t) => t.visible) });
+      Plotly.restyle(plot, { 'marker.color': plot.data[0].marker.color, 'marker.opacity': plot.data[0].marker.opacity, name: plot.data[0].name }, [0]);
+      $('#ins-map').innerHTML = def.insight(def.data);
+    }
   }
-  const st = e.target.closest('[data-state]');
-  if (st) { setFilter({ state: String(st.dataset.state) === String(state.state) ? '' : String(st.dataset.state) }); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
-document.addEventListener('keydown', (e) => {
-  const st = e.target.closest && e.target.closest('.hbar[data-state]');
-  if (st && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.click(); }
-});
+function setMapLayer(traces) {
+  // highlight layers: only the picked one is visible. Base layer (every crash): amber on
+  // "All crashes", dim gray when a layer is picked so the picked crashes stand out.
+  const all = state.highlight === 'all';
+  traces.forEach((t) => {
+    if (t.meta in MAP_LAYERS) t.visible = t.meta === state.highlight;
+    if (t.meta === 'base') {
+      t._allName = t._allName || t.name;
+      t.marker.color = all ? '#e9a23b' : '#5b6475';
+      t.marker.opacity = all ? 0.5 : 0.22;
+      t.name = all ? t._allName : 'Other crashes';
+    }
+  });
+}
 
 // ------------------------------------------------------------------ portfolio page
 let PORT = null;
@@ -795,7 +544,7 @@ async function renderDatabase() {
         <dl class="recap">
           <dt>Source</dt><dd>NHTSA Fatality Analysis Reporting System, 2024 national + auxiliary files</dd>
           <dt>Coverage</dt><dd>Every crash on a U.S. public road (50 states + DC) with a death within 30 days</dd>
-          <dt>Raw data</dt><dd>39 CSV files · 2,033,633 rows · 1,125 columns</dd>
+          <dt>Raw data</dt><dd id="raw-recap">…</dd>
           <dt>Since the midpoint</dt><dd>2 indexes (indexes.sql), 1 view (v_crash_facts), new queries q13–q22, this dashboard</dd>
         </dl>
         <p class="step-label" style="margin-top:22px">Load pipeline</p>
@@ -815,6 +564,7 @@ async function renderDatabase() {
     $('#db-stats').innerHTML = k('Tables', fmt(d.table_count), 'base tables in <code>fars</code>') + k('Primary keys', fmt(d.pk_count), 'every table has one') +
       k('Foreign keys', fmt(d.fk_count), 'enforced by InnoDB') + k('Rows loaded', fmt(d.total_rows), 'live COUNT(*) per table');
     $('#db-note').textContent = `${d.table_count} tables · ${fmt(d.total_rows)} rows. PK = primary key; FK = foreign key → referenced table.`;
+    $('#raw-recap').textContent = d.raw ? `${fmt(d.raw.files)} CSV files · ${fmt(d.raw.rows)} rows · ${fmt(d.raw.columns)} columns (from data/processed/manifest.json)` : 'manifest.json not found';
     const draw = (filter) => {
       const rows = d.tables.filter((t) => !filter || t.table.includes(filter.toLowerCase()));
       $('#db-table').innerHTML = `<table class="result-table"><thead><tr><th scope="col">Table</th><th scope="col" style="text-align:right">Rows</th><th scope="col" style="text-align:right">Columns</th><th scope="col">Primary key</th><th scope="col">Foreign keys</th></tr></thead><tbody>${rows.map((t) =>
