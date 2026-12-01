@@ -1,0 +1,379 @@
+{
+  "catalog_version": 1,
+  "author": "Tzu-Yang Huang (Matt)",
+  "scope": "Seven new standalone contribution queries, separate from the existing Q05-Q08.",
+  "mysql_dialect": "MySQL 8.0+",
+  "persistent_views_required": false,
+  "ddl_or_use_statements": false,
+  "allowed_base_tables": [
+    "accident",
+    "vehicle",
+    "crash_unit",
+    "code_labels"
+  ],
+  "filter_contract": {
+    "marker": "/* MATT_FILTER */",
+    "occurrences_per_file": 1,
+    "accident_alias": "a",
+    "basic_queries": "M01-M02 place the marker in WHERE 1=1 on accident a, without CTEs.",
+    "advanced_queries": "M03-M07 start with accident_scope AS (SELECT a.* FROM accident a WHERE 1=1 /* MATT_FILTER */); all populations and benchmarks derive from that CTE.",
+    "adapter_replacement": "AND {f}",
+    "default": "Unmodified SQL runs directly in the selected Workbench schema with no filters."
+  },
+  "interpretation": "FARS 2024 fatal-crash population only. Counts and status shares do not estimate per-trip risk or causal effects.",
+  "queries": [
+    {
+      "id": "M01",
+      "level": "basic",
+      "question": "How do one- and multiple-vehicle fatal crashes differ between rural and urban areas in crash counts and fatalities per crash?",
+      "file": "sql/m01_crash_type_by_area.sql",
+      "techniques": [
+        "SELECT",
+        "CASE",
+        "GROUP BY",
+        "COUNT",
+        "SUM",
+        "AVG"
+      ],
+      "grain": "fatal crash, aggregated by area and number of in-transport vehicles",
+      "denominator": "fatal_crashes is the crash-count denominator; mean_fatalities_per_crash uses crashes_known_fatalities because AVG excludes NULL FATALS.",
+      "exclusions": [
+        "No crash rows are excluded by status: unknown area and unknown vehicle count are explicit groups.",
+        "NULL FATALS is excluded only from the mean, with crashes_missing_fatalities reported."
+      ],
+      "columns": [
+        "area_code",
+        "area_label",
+        "crash_type_order",
+        "crash_type",
+        "fatal_crashes",
+        "fatalities",
+        "crashes_known_fatalities",
+        "mean_fatalities_per_crash",
+        "crashes_missing_fatalities"
+      ],
+      "chart_hints": {
+        "kind": "grouped_bar",
+        "x": "area_label",
+        "series": "crash_type",
+        "y": "fatal_crashes",
+        "secondary_annotation": "mean_fatalities_per_crash",
+        "unknown_groups": "retain and label separately; do not merge into rural/urban or one/multiple",
+        "mean_unit": "fatalities per fatal crash"
+      }
+    },
+    {
+      "id": "M02",
+      "level": "basic",
+      "question": "What vehicle body types make up the vehicles in one- and multiple-vehicle fatal crashes?",
+      "file": "sql/m02_body_type_mix.sql",
+      "techniques": [
+        "JOIN",
+        "LEFT JOIN",
+        "CASE",
+        "GROUP BY",
+        "COUNT",
+        "SUM"
+      ],
+      "grain": "one in-transport vehicle keyed by ST_CASE and VEH_NO, aggregated by crash type and BODY_TYP",
+      "denominator": "For each crash type, sum vehicles over all returned body-type rows, including unknown or not-reported codes; percentages are computed by the figure builder from the complete raw rows.",
+      "exclusions": [
+        "No body type or speeding/rollover status is excluded.",
+        "NULL BODY_TYP uses code -1; codes 98/99 remain distinct.",
+        "A missing crash_unit record remains in the result and is counted explicitly."
+      ],
+      "columns": [
+        "crash_type_order",
+        "crash_type",
+        "body_type_code",
+        "body_type",
+        "body_type_status",
+        "vehicles",
+        "vehicles_with_unit_record",
+        "vehicles_missing_unit_record"
+      ],
+      "chart_hints": {
+        "kind": "body_type_composition",
+        "x": "vehicles or computed share within crash_type",
+        "category": "body_type",
+        "facet": "crash_type",
+        "unknown_groups": "UNKNOWN_OR_NOT_REPORTED rows remain separate; top-N grouping must preserve their meaning",
+        "denominator_from": "all returned rows within each crash_type"
+      }
+    },
+    {
+      "id": "M03",
+      "level": "advanced",
+      "question": "Within each crash type, which hours have the highest speeding share and how does it change from the previous observed hour?",
+      "file": "sql/m03_hourly_speeding.sql",
+      "techniques": [
+        "chained CTEs",
+        "DENSE_RANK",
+        "LAG",
+        "conditional aggregation",
+        "scalar coverage subquery"
+      ],
+      "grain": "in-transport vehicle within crash-type and valid-hour strata",
+      "denominator": "vehicles_known_status, SPEEDREL in 0,2,3,4,5, independently within each crash-type/hour cell.",
+      "exclusions": [
+        "Unknown crash type is excluded and counted globally.",
+        "HOUR outside 0..23 or NULL is excluded and counted per stratum.",
+        "Other SPEEDREL codes are excluded from rates and counted per cell.",
+        "Ranks and adjacent-hour changes require at least 30 known-status vehicles; low-sample rows remain visible, and midnight does not wrap."
+      ],
+      "columns": [
+        "crash_type",
+        "crash_hour",
+        "total_vehicles",
+        "vehicles_known_status",
+        "vehicles_excluded_speeding_status",
+        "vehicles_speeding",
+        "pct_vehicles_speeding",
+        "speeding_rank_within_crash_type",
+        "previous_observed_hour",
+        "change_from_previous_hour_pp",
+        "sample_status",
+        "minimum_rank_sample",
+        "stratum_total_vehicles",
+        "stratum_vehicles_excluded_hour",
+        "vehicles_excluded_unknown_crash_type"
+      ],
+      "chart_hints": {
+        "kind": "hourly_line",
+        "x": "crash_hour",
+        "y": "pct_vehicles_speeding",
+        "series": "crash_type",
+        "numerator": "vehicles_speeding",
+        "denominator": "vehicles_known_status",
+        "sample_flag": "sample_status",
+        "units": "percent; changes in percentage points"
+      }
+    },
+    {
+      "id": "M04",
+      "level": "advanced",
+      "question": "Which body types have rollover shares above the overall baseline within the same crash-type stratum?",
+      "file": "sql/m04_rollover_by_body_type.sql",
+      "techniques": [
+        "CTEs",
+        "correlated scalar subquery",
+        "HAVING",
+        "exact count cross-product comparison",
+        "LEFT JOIN"
+      ],
+      "grain": "in-transport vehicle grouped by crash type and vehicle body type",
+      "denominator": "vehicles_rollover_applicable, ROLLOVER in 0,3; baseline includes every applicable vehicle in the same scoped crash-type stratum, including unknown body types and the candidate itself.",
+      "exclusions": [
+        "Candidate BODY_TYP NULL/98/99 is excluded. Some other coded categories still describe other/unknown subtypes.",
+        "Candidate groups need at least 30 applicable vehicles.",
+        "Unknown crash type is excluded and counted.",
+        "Rollover validity does not depend on SPEEDREL. Body and rollover exclusions overlap, so do not add them."
+      ],
+      "columns": [
+        "crash_type",
+        "body_type_code",
+        "body_type",
+        "total_vehicles",
+        "vehicles_rollover_applicable",
+        "vehicles_excluded_rollover_status",
+        "vehicles_rollover_not_applicable",
+        "vehicles_rollover_missing_or_other",
+        "vehicles_rolled_over",
+        "pct_vehicles_rolled_over",
+        "stratum_rollover_pct",
+        "difference_from_stratum_pp",
+        "minimum_applicable_sample",
+        "stratum_total_vehicles",
+        "stratum_vehicles_rollover_applicable",
+        "stratum_vehicles_excluded_body_type",
+        "stratum_vehicles_excluded_rollover_status",
+        "vehicles_excluded_unknown_crash_type",
+        "stratum_vehicles_rolled_over"
+      ],
+      "chart_hints": {
+        "kind": "above_baseline_dot_or_bar",
+        "category": "body_type",
+        "facet": "crash_type",
+        "x": "difference_from_stratum_pp",
+        "numerator": "vehicles_rolled_over",
+        "denominator": "vehicles_rollover_applicable",
+        "units": "percentage points; descriptive selection, not significance"
+      }
+    },
+    {
+      "id": "M05",
+      "level": "advanced",
+      "question": "How do speeding and rollover co-occur on the same vehicle, and how does rollover share differ by speeding status?",
+      "file": "sql/m05_speeding_rollover_joint.sql",
+      "techniques": [
+        "CTEs",
+        "complete 2x2 grid",
+        "CROSS JOIN",
+        "LEFT JOIN",
+        "window SUM"
+      ],
+      "grain": "same in-transport vehicle, aggregated to four joint-status cells per crash type",
+      "denominator": "pct_of_both_valid_vehicles uses vehicles_both_valid within the stratum. pct_rollover_given_speeding_status uses vehicles_with_same_speeding_status among that same both-valid population.",
+      "exclusions": [
+        "Unknown crash type is excluded and counted.",
+        "Both SPEEDREL in 0,2,3,4,5 and ROLLOVER in 0,3 are required.",
+        "excluded_speeding_only, excluded_rollover_only, excluded_both_statuses are disjoint.",
+        "Conditional percentages repeat across the two rollover cells sharing speeding status and must not be added."
+      ],
+      "columns": [
+        "crash_type",
+        "speeding_flag",
+        "rollover_flag",
+        "combination",
+        "vehicles",
+        "total_vehicles",
+        "vehicles_both_valid",
+        "vehicles_excluded_either_status",
+        "excluded_speeding_only",
+        "excluded_rollover_only",
+        "excluded_both_statuses",
+        "pct_of_both_valid_vehicles",
+        "vehicles_with_same_speeding_status",
+        "rollover_vehicles_with_same_speeding_status",
+        "pct_rollover_given_speeding_status",
+        "vehicles_excluded_unknown_crash_type"
+      ],
+      "chart_hints": {
+        "kind": "two_2x2_heatmaps",
+        "facet": "crash_type",
+        "x": "speeding_flag",
+        "y": "rollover_flag",
+        "fill": "pct_of_both_valid_vehicles",
+        "numerator": "vehicles",
+        "denominator": "vehicles_both_valid",
+        "annotation": "separate conditional rollover rates; never sum repeated conditionals"
+      }
+    },
+    {
+      "id": "M06",
+      "level": "advanced",
+      "question": "Which states have the largest one-versus-multiple-vehicle speeding-share gaps relative to the pooled selected-scope benchmark?",
+      "file": "sql/m06_state_speeding_gap.sql",
+      "techniques": [
+        "CTEs",
+        "conditional aggregation pivot",
+        "pooled weighted benchmark",
+        "DENSE_RANK"
+      ],
+      "grain": "in-transport vehicle, summarized to one row per observed STATE",
+      "denominator": "Separate SPEEDREL-known denominators for one- and multiple-vehicle groups. The pooled benchmark divides summed speeding counts by summed known counts, rather than averaging state percentages; it is national when no filters are applied.",
+      "exclusions": [
+        "Unknown crash type is excluded and counted.",
+        "Unknown SPEEDREL is excluded from rates and reported for each crash type.",
+        "All observed states remain, including low-sample states; ranking requires at least 100 known-status vehicles in each crash type and a positive non-NULL state code.",
+        "Benchmarks are recomputed within accident_scope when filters are applied."
+      ],
+      "columns": [
+        "state_code",
+        "state",
+        "one_total_vehicles",
+        "one_known_status",
+        "one_excluded_status",
+        "one_speeding",
+        "one_speeding_pct",
+        "multi_total_vehicles",
+        "multi_known_status",
+        "multi_excluded_status",
+        "multi_speeding",
+        "multi_speeding_pct",
+        "speeding_gap_pp",
+        "scope_one_known_status",
+        "scope_one_speeding",
+        "scope_one_speeding_pct",
+        "scope_multi_known_status",
+        "scope_multi_speeding",
+        "scope_multi_speeding_pct",
+        "scope_gap_pp",
+        "gap_minus_scope_pp",
+        "gap_rank",
+        "sample_status",
+        "minimum_known_per_group",
+        "vehicles_excluded_unknown_crash_type"
+      ],
+      "chart_hints": {
+        "kind": "state_gap_dot_plot",
+        "category": "state",
+        "x": "speeding_gap_pp",
+        "reference": "scope_gap_pp",
+        "rank": "gap_rank",
+        "sample_flag": "sample_status",
+        "unknown_groups": "preserve low-sample states and label them; do not silently drop them",
+        "units": "percentage points"
+      }
+    },
+    {
+      "id": "M07",
+      "level": "advanced",
+      "question": "How do speeding shares vary by rural/urban area, crash type and six-hour time band, and how do weighted subtotals compare?",
+      "file": "sql/m07_area_type_hour_rollup.sql",
+      "techniques": [
+        "CTEs",
+        "GROUP BY WITH ROLLUP",
+        "GROUPING",
+        "conditional aggregation",
+        "weighted denominators"
+      ],
+      "grain": "in-transport vehicle with known crash type, rural/urban area and valid hour, aggregated over a hierarchical rollup",
+      "denominator": "Each detail/subtotal/grand-total row divides its own summed speeding count by its own summed known-status count. A subtotal is never the mean of detail percentages.",
+      "exclusions": [
+        "Unknown crash type, then unknown area among known types, then invalid hour among valid type/area are disjoint exclusions counted in scope context.",
+        "Other SPEEDREL codes remain in total_vehicles but are excluded from the rate.",
+        "Rows with fewer than 30 known-status vehicles remain visible and flagged.",
+        "Only rows with all three grouping flags equal to zero are detail cells; subtotal and total rows must not be summed with them."
+      ],
+      "columns": [
+        "row_level",
+        "grouping_area",
+        "grouping_crash_type",
+        "grouping_hour_band",
+        "area_code",
+        "area_label",
+        "crash_type_order",
+        "crash_type",
+        "hour_band_order",
+        "hour_band",
+        "total_vehicles",
+        "vehicles_known_status",
+        "vehicles_excluded_speeding_status",
+        "vehicles_speeding",
+        "pct_vehicles_speeding",
+        "sample_status",
+        "minimum_known_sample",
+        "scope_total_vehicles",
+        "vehicles_excluded_unknown_crash_type",
+        "vehicles_excluded_area",
+        "vehicles_excluded_hour"
+      ],
+      "chart_hints": {
+        "kind": "detail_heatmap",
+        "detail_condition": "grouping_area = grouping_crash_type = grouping_hour_band = 0",
+        "facet": [
+          "area_label",
+          "crash_type"
+        ],
+        "x": "hour_band",
+        "fill": "pct_vehicles_speeding",
+        "numerator": "vehicles_speeding",
+        "denominator": "vehicles_known_status",
+        "grouping_flags": [
+          "grouping_area",
+          "grouping_crash_type",
+          "grouping_hour_band"
+        ],
+        "row_levels": [
+          "DETAIL",
+          "CRASH_TYPE_SUBTOTAL",
+          "AREA_SUBTOTAL",
+          "GRAND_TOTAL"
+        ],
+        "subtotals": "use for reconciliation and separate summaries only",
+        "units": "percent"
+      }
+    }
+  ]
+}
