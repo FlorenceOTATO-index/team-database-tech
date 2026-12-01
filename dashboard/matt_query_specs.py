@@ -11,19 +11,19 @@ from pathlib import Path
 AUTHOR = 'Tzu-Yang Huang (Matt)'
 FILTER_MARKER = '/* MATT_FILTER */'
 SQL_SPECS = {
-    'M01': {'file': 'sql/m01_crash_type_by_area.sql', 'level': 'basic',
+    'M01': {'file': 'sql/queries/m01_crash_type_by_area.sql', 'level': 'basic',
             'question': 'How do fatal-crash counts and mean fatalities differ by area and crash type?'},
-    'M02': {'file': 'sql/m02_body_type_mix.sql', 'level': 'basic',
+    'M02': {'file': 'sql/queries/m02_body_type_mix.sql', 'level': 'basic',
             'question': 'What body types make up the vehicles in each crash type?'},
-    'M03': {'file': 'sql/m03_hourly_speeding.sql', 'level': 'advanced',
+    'M03': {'file': 'sql/queries/m03_hourly_speeding.sql', 'level': 'advanced',
             'question': 'How do hourly speeding shares and percentiles differ by crash type?'},
-    'M04': {'file': 'sql/m04_rollover_by_body_type.sql', 'level': 'advanced',
+    'M04': {'file': 'sql/queries/m04_rollover_by_body_type.sql', 'level': 'advanced',
             'question': 'How does rollover vary by body type when every vehicle is recorded non-speeding?'},
-    'M05': {'file': 'sql/m05_speeding_rollover_joint.sql', 'level': 'advanced',
+    'M05': {'file': 'sql/queries/m05_speeding_rollover_joint.sql', 'level': 'advanced',
             'question': 'How do speeding and rollover co-occur on the same vehicle?'},
-    'M06': {'file': 'sql/m06_state_speeding_gap.sql', 'level': 'advanced',
+    'M06': {'file': 'sql/queries/m06_state_speeding_gap.sql', 'level': 'advanced',
             'question': 'How do state speeding shares differ between one- and multiple-vehicle crashes?'},
-    'M07': {'file': 'sql/m07_area_type_hour_rollup.sql', 'level': 'advanced',
+    'M07': {'file': 'sql/queries/m07_area_type_hour_rollup.sql', 'level': 'advanced',
             'question': 'How do detail and weighted subtotal speeding shares differ by area, crash type and hour band?'},
 }
 for _spec in SQL_SPECS.values():
@@ -31,12 +31,12 @@ for _spec in SQL_SPECS.values():
 
 
 def sql_path(query_id: str, sql_dir: str | Path | None = None) -> Path:
-    """Resolve one chosen query; sql_dir supports Ryan's optional source-file move."""
+    """Resolve a chosen file in the shared sql/queries directory."""
     key = query_id.strip().upper()
     if key not in SQL_SPECS:
         raise KeyError('Unknown Matt query id: ' + query_id)
     relative = Path(SQL_SPECS[key]['file'])
-    return Path(sql_dir) / relative.name if sql_dir is not None else Path(__file__).parent / relative
+    return Path(sql_dir) / relative.name if sql_dir is not None else Path(__file__).resolve().parents[1] / relative
 
 
 def load_sql(query_id: str, sql_dir: str | Path | None = None) -> str:

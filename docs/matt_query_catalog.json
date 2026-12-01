@@ -1,7 +1,7 @@
 {
   "catalog_version": 2,
   "author": "Tzu-Yang Huang (Matt)",
-  "scope": "Seven new standalone contribution queries, separate from the existing Q05-Q08.",
+  "scope": "Seven Matt queries in the shared sql/queries directory, separate from existing Q05-Q08.",
   "mysql_dialect": "MySQL 8.0.18+ (EXPLAIN ANALYZE demo); runtime SELECTs use MySQL 8.0+",
   "persistent_views_required": {
     "M05": "fars.v_matt_speeding_rollover; run the saved CREATE VIEW once"
@@ -31,7 +31,7 @@
       "id": "M01",
       "level": "basic",
       "question": "How do one- and multiple-vehicle fatal crashes differ between rural and urban areas in crash counts and fatalities per crash?",
-      "file": "sql/m01_crash_type_by_area.sql",
+      "file": "sql/queries/m01_crash_type_by_area.sql",
       "techniques": [
         "SELECT",
         "CASE",
@@ -71,7 +71,7 @@
       "id": "M02",
       "level": "basic",
       "question": "What vehicle body types make up the vehicles in one- and multiple-vehicle fatal crashes?",
-      "file": "sql/m02_body_type_mix.sql",
+      "file": "sql/queries/m02_body_type_mix.sql",
       "techniques": [
         "JOIN",
         "LEFT JOIN",
@@ -135,7 +135,7 @@
         "hover": "counts and hourly-group percentile",
         "low_sample": "open marker if n<30; retain row"
       },
-      "file": "sql/m03_hourly_speeding.sql",
+      "file": "sql/queries/m03_hourly_speeding.sql",
       "level": "advanced"
     },
     {
@@ -167,7 +167,7 @@
         "series": "crash_type",
         "category": "body_type_code + body_type"
       },
-      "file": "sql/m04_rollover_by_body_type.sql",
+      "file": "sql/queries/m04_rollover_by_body_type.sql",
       "level": "advanced"
     },
     {
@@ -195,7 +195,7 @@
         "denominator_from": "all returned vehicles within each crash_type",
         "missing_combinations": "zero within an observed crash type; absent crash types omitted"
       },
-      "file": "sql/m05_speeding_rollover_joint.sql",
+      "file": "sql/queries/m05_speeding_rollover_joint.sql",
       "level": "advanced"
     },
     {
@@ -230,7 +230,7 @@
         "units": "percentage points",
         "low_sample": "open marker if either type has n<100; no rank or pooled benchmark"
       },
-      "file": "sql/m06_state_speeding_gap.sql",
+      "file": "sql/queries/m06_state_speeding_gap.sql",
       "level": "advanced"
     },
     {
@@ -264,7 +264,7 @@
         "detail_condition": "all three GROUPING flags = 0",
         "subtotals": "reconcile detail with grand total; do not plot or sum subtotal rows with detail"
       },
-      "file": "sql/m07_area_type_hour_rollup.sql",
+      "file": "sql/queries/m07_area_type_hour_rollup.sql",
       "level": "advanced"
     }
   ]
