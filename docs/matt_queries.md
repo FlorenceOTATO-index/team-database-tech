@@ -1,8 +1,8 @@
-# Matt's optional SQL and Plotly handoff
+# Matt's SQL and optional Plotly figures
 
-Seven contribution queries: **2 basic + 5 advanced**, separate from Matt's older
-Q05–Q08. Ryan can select any subset of the seven figure builders. The shared
-dashboard and teammates' SQL are unchanged.
+Seven queries in the shared `sql/queries/` directory: **2 basic + 5 advanced**, separate from Matt's older
+Q05–Q08. Ryan can select any subset of the seven figure builders. Their entries appear under Tzu Yang in the existing Query Portfolio. Existing
+dashboard charts and teammates' SQL are unchanged.
 
 ## Five shorter advanced queries
 
@@ -29,7 +29,7 @@ preserve precision before the final display rounding.
 
 Only four physical core tables are read: `accident`, `vehicle`, `crash_unit`,
 `code_labels`. M05 adds **Matt's own derived view** over the first three.
-The existing [final_31_table.sql](../../sql/tools/final_31_table.sql) still
+The existing [final_31_table.sql](../sql/tools/final_31_table.sql) still
 provides the 31-object analysis workspace, `fars_analysis_31`; its objects are
 views, so indexes must be demonstrated on the physical source table.
 
@@ -50,16 +50,16 @@ other members' views/indexes, accounts or grants are changed.
 
 ## Minimal integration of one selected chart
 
-`plotly_charts.py` transforms supplied columns/rows into a figure; it never
+`dashboard/matt_figures.py` transforms supplied columns/rows into a figure; it never
 connects to the DB, reads files, imports the shared dashboard or registers cards.
 Its palette follows Ryan's existing figures. The repository root must be on the
-Python import path. `query_specs.load_sql` reads only the chosen file, keeps only
+Python import path. `dashboard.matt_query_specs.load_sql` reads only the chosen file, keeps only
 the result SELECT after `-- RESULT QUERY` when present, then replaces the unique
 filter marker with `AND {f}`. **It never runs view/index setup.**
 
 ```python
-from contributions.matt.query_specs import load_sql
-from contributions.matt.plotly_charts import build_figure
+from dashboard.matt_query_specs import load_sql
+from dashboard.matt_figures import build_figure
 
 chosen_id = "M03"  # select only the charts the team wants
 clause = "a.STATE = %(state)s AND a.RUR_URB = %(area)s AND a.MONTH BETWEEN %(m1)s AND %(m2)s"
@@ -76,7 +76,7 @@ M02/M05 need all counts for composition denominators; M07 reconciles detail with
 its grand total. Column order is flexible because builders use names. Empty
 results return `None`; display the dashboard's normal no-results message.
 
-`catalog.json` lists exact columns, grain, exclusions and techniques. Unknown
+`docs/matt_query_catalog.json` lists exact columns, grain, exclusions and techniques. Unknown
 SPEEDREL is excluded from advanced rates. M03 retains all observed hours (open
 markers if n<30); its percentile compares hours, not vehicles. M04 rejects the
 whole crash if any vehicle's SPEEDREL is not 0, including NULL. M05 fills absent
@@ -84,10 +84,17 @@ joint cells with zero only within an observed crash type. M06 retains low-sample
 states (open markers if either n<100); a missing type makes its gap NULL. M07
 plots only detail flags 0/0/0; never sum subtotal rows with detail rows.
 
-Ryan's current source viewer serves `sql/queries/` and `sql/schema/`. If selected,
-he can copy only the chosen saved SQL into `sql/queries/`, preserve Matt's author
-header, and load it with `load_sql(chosen_id, sql_dir=ROOT / "sql" / "queries")`.
-No source-viewer or dashboard changes are included in this handoff.
+The seven saved files already live in `sql/queries/`; do not copy or duplicate
+them. The existing `/api/source?path=queries/<filename>.sql` can serve them, and
+the existing Query Portfolio lists them as Matt's 2 basic + 5 advanced queries.
+The figure modules remain optional: Ryan still chooses which cards to integrate.
+
+| Files | Location |
+|---|---|
+| M01–M07 saved SQL | `sql/queries/m01_*.sql` through `m07_*.sql` |
+| Figure builders | `dashboard/matt_figures.py` |
+| Result-only SQL loader | `dashboard/matt_query_specs.py` |
+| Column/technique catalog | `docs/matt_query_catalog.json` |
 
 Validation: 326 checks passed across national, California/rural/Jul–Sep,
 California/urban/January, empty and synthetic edge cases. Checks include
