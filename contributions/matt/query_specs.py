@@ -1,7 +1,7 @@
 """SQL loaders for Matt's seven optional new contribution queries.
 
 Importing this module performs no file/database I/O. load_sql reads only the
-chosen file and changes only its unique filter marker to Ryan's {f} placeholder.
+chosen file's result SELECT and replaces its filter marker with Ryan's {f}.
 Nothing is registered with the shared dashboard.
 """
 from __future__ import annotations
@@ -16,13 +16,13 @@ SQL_SPECS = {
     'M02': {'file': 'sql/m02_body_type_mix.sql', 'level': 'basic',
             'question': 'What body types make up the vehicles in each crash type?'},
     'M03': {'file': 'sql/m03_hourly_speeding.sql', 'level': 'advanced',
-            'question': 'How do hourly speeding shares and adjacent-hour changes differ by crash type?'},
+            'question': 'How do hourly speeding shares and percentiles differ by crash type?'},
     'M04': {'file': 'sql/m04_rollover_by_body_type.sql', 'level': 'advanced',
-            'question': 'Which body types have rollover shares above their own crash-type baseline?'},
+            'question': 'How does rollover vary by body type when every vehicle is recorded non-speeding?'},
     'M05': {'file': 'sql/m05_speeding_rollover_joint.sql', 'level': 'advanced',
             'question': 'How do speeding and rollover co-occur on the same vehicle?'},
     'M06': {'file': 'sql/m06_state_speeding_gap.sql', 'level': 'advanced',
-            'question': 'Which states have the largest speeding-share gaps relative to the scoped pooled benchmark?'},
+            'question': 'How do state speeding shares differ between one- and multiple-vehicle crashes?'},
     'M07': {'file': 'sql/m07_area_type_hour_rollup.sql', 'level': 'advanced',
             'question': 'How do detail and weighted subtotal speeding shares differ by area, crash type and hour band?'},
 }
@@ -40,13 +40,17 @@ def sql_path(query_id: str, sql_dir: str | Path | None = None) -> Path:
 
 
 def load_sql(query_id: str, sql_dir: str | Path | None = None) -> str:
-    """Return one SQL template, replacing only /* MATT_FILTER */ with AND {f}.
+    """Return one result SELECT with /* MATT_FILTER */ replaced by AND {f}.
 
     Format {f} with a caller-generated clause for accident alias a, and pass its
     values separately to the caller's DB cursor. Use f='1=1' for an unfiltered
-    read. Unmodified .sql files run directly in the selected Workbench schema.
+    read. M05 needs its saved CREATE VIEW run once. M05/M06 setup/demo statements
+    precede -- RESULT QUERY and are excluded; this loader never executes DDL.
     """
     sql = sql_path(query_id, sql_dir).read_text(encoding='utf-8')
+    _, divider, result = sql.partition('\n-- RESULT QUERY\n')
+    if divider:
+        sql = result
     if sql.count(FILTER_MARKER) != 1:
         raise ValueError('Expected exactly one Matt filter marker in ' + query_id)
     return sql.replace(FILTER_MARKER, 'AND {f}')
