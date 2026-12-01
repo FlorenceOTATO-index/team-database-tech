@@ -14,7 +14,7 @@ covers five of the rubric's categories.
 | `saida_q08_advanced_window_seat_rank.sql` | advanced | **WINDOW FUNCTION** (`RANK()`) | Which seat is the most dangerous? |
 | `saida_q09_advanced_subquery_parked_units.sql` | advanced | **SUBQUERY** (`IN`) | Are crashes with a parked/working vehicle deadlier? |
 | `saida_q10_advanced_cte_school_bus.sql` | advanced | **CTE** | How do school-bus crashes compare? |
-| `saida_q11_advanced_index_work_zone.sql` | advanced | **INDEXING** (`EXPLAIN ANALYZE`) | How much faster is the work-zone filter with an index? |
+| `saida_q11_advanced_index_school_bus.sql` | advanced | **INDEXING** (`EXPLAIN ANALYZE`) | How much faster is the school-bus filter with an index? |
 
 Plus my four from the mid-presentation: `saida_q1_basic`, `saida_q2_basic`,
 `saida_q3_advanced` (subquery), `saida_q4_advanced` (CTE).
@@ -33,13 +33,18 @@ Checked against every file in `sql/queries/` on 2026-11-27.
 Ryan's view `v_crash_facts` is crash-level; my `v_occupant_safety` is
 person-level, so the two do not overlap. His indexes are on
 `accident(STATE, MONTH)` and `vehicle(PREV_DWI)`; mine is on
-`accident(WRK_ZONE)`.
+`accident(SCH_BUS)`. Matt's M01-M07 use window functions, CTEs and
+rollups, with no indexing at all.
 
 ## Run order
 
 1. `saida_q07_...` — creates the view that Q08 reads from
 2. Everything else in any order
 3. `saida_q11_...` creates an index; the file has the `DROP INDEX` to undo it
+
+Every file names its tables as `fars.<table>`, or opens with `USE fars;`,
+so they run the same whether `fars` or Matt's `fars_analysis_31` view
+workspace is the selected schema in Workbench.
 
 ## Results — all seven run 2026-11-27
 
@@ -51,7 +56,7 @@ person-level, so the two do not overlap. His indexes are on
 | 08 | Driver's seat ranks 1st at 44.2% died. Front row is 1.9× deadlier than the second row |
 | 09 | Parked/working vehicle in 2.9% of crashes; no deadlier (1.10 vs 1.08) — a null result |
 | 10 | School buses in 92 crashes; 2× the people involved, only 11% more deaths |
-| 11 | Index cuts rows read 36,297 → 763 and time 13.7 ms → 2.8 ms |
+| 11 | Index cuts rows read 36,297 → 92; about 55× faster |
 
 ### Consistency checks, all passing
 
@@ -63,9 +68,18 @@ with each other rather than each being run in isolation.
 - **39,254 deaths** — Q09 and Q10 produce the same total independently.
 - **79,306 occupants** — Q06 counts them straight from `person`; Q08
   reaches the same seat counts row for row through the view.
-- **763 work-zone crashes** — Q05 counts them, Q11's index scan reads
-  exactly that many rows.
+- **92 school-bus crashes, 110 deaths** — Q10 reaches them through a CTE
+  over the whole table, Q11 through an index lookup. Different plans,
+  same answer.
 - **`INJ_SEV = 4` is the fatal code** — confirmed by arithmetic, not
-  assumed: Q07's 30,741 occupant deaths plus 8,513 non-motorist deaths
-  equals Q09's 39,254 total, and 8,513 of 9,020 non-motorists is 94%,
-  which is what a pedestrian-fatality rate should look like.
+  assumed: 30,768 occupant deaths plus 8,486 non-motorist deaths equals
+  Q09's 39,254 total, and 8,486 of 9,020 non-motorists is 94.1%, which
+  is what a pedestrian-fatality rate should look like.
+
+Re-verified on 2026-11-30 with `saida_verify_all_results.sql`, which
+re-measures all 22 numbers in one run. All matched.
+
+Note two figures that are both correct for different populations:
+**30,768** is every vehicle occupant who died (of 79,306); **30,741** is
+the subset inside the 8 air-bag groups Q07 keeps after
+`HAVING COUNT(*) >= 500` (of 79,244). The death rate is 38.8% either way.
