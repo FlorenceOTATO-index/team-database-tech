@@ -10,9 +10,10 @@ file, timing, and result rows.
 Build the database first with [`docs/database-setup.md`](../docs/database-setup.md).
 Then run from the repository root:
 
-~~~bash
-source .venv/bin/activate
-python -m pip install -r requirements.txt
+```bash
+# 1. one-time: indexes (q21, q31 and the index chart) and the saved view used by the dashboard and q22
+mysql -u root -p < sql/schema/indexes.sql
+mysql -u root -p < sql/schema/views.sql
 
 cp .env.example .env                  # fill in MYSQL_* values; never commit it
 python dashboard/check.py
@@ -41,90 +42,83 @@ saved query responses, and page routes.
 
 ## Architecture
 
-~~~text
-browser
-  └─ static/app.js + bundled plotly.js
-       └─ /api/chart/<id>?state=&area=&m1=&m2=
-            └─ Flask app.py
-                 ├─ charts.py: parameterized SQL
-                 ├─ figures.py: Plotly figure builders
-                 └─ PyMySQL → MySQL 8 / fars
-~~~
+```
+browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (53 tables + v_crash_facts)
+  Plotly.react(figure)           /api/chart/<id>      1. runs the chart's SQL (charts.py) with the filters as parameters
+                                                      2. builds a Plotly figure from the rows (figures.py)
+                                                      3. returns rows + figure + the exact SQL + timing
+                                 /api/queries/<file>  runs a saved file from sql/queries/
+                                 /api/schema          reads information_schema + COUNT(*) per table
+```
 
-The response for a chart includes:
+- **`charts.py`**: the SQL behind each chart. Each one is a team query from
+  `sql/queries/`, with `{f}` where the filter clause goes. Filter values are always
+  sent as query parameters (`%(state)s`), never pasted into the SQL string.
+- **`figures.py`**: one function per chart that turns the SQL rows into a Plotly
+  figure with `plotly.graph_objects`, for example `go.Bar(x=..., y=...)`,
+  `go.Heatmap(z=...)` or `go.Barpolar(r=..., theta=...)`. Colors, axis titles and
+  hover text are set here.
+- **`app.py`**: the Flask routes. Each chart response carries the rows, the Plotly
+  figure, the exact SQL that ran, how long it took, and which saved file(s) it comes
+  from. It also serves plotly.js from the installed `plotly` package, so the charts
+  work without internet.
+- **Query type on every card**: a tag such as WINDOW FUNCTION or INDEXING, with the
+  techniques next to it (`CHART_TYPES` in `charts.py`). The strip under each page title
+  lists all six types the rubric asks for (basic SQL, subquery, CTE, window function,
+  view, indexing) and which chart shows each one; click a chart name to jump to it.
+- **SQL button on every card** (it shows the author's name): opens a side panel with:
+  - the query type and who wrote the query
+  - **our notes**: why we picked this query type, how we built it, and anything to
+    watch out for (`TALKING_POINTS` in `charts.py`; each member should check their own)
+  - two tabs: the **Query** as this chart runs it, with the current filters, and the
+    **Result** rows as a table
+  - a note on how the chart's version differs from the saved file (`SOURCES` in
+    `charts.py`) and a link to the full saved file on the Query Portfolio page
+- **Index timing (Ryan's index chart)**: `app.py` runs that chart's query under
+  `EXPLAIN ANALYZE` twice on every load, once with `IGNORE INDEX`, and the card shows
+  both times and the first step of each plan.
+- **`portfolio.py`**: the question, technique and insight shown next to each saved query.
+- **`templates/index.html`**, **`static/app.css`**, **`static/app.js`**: the front end.
+  `app.js` fetches each chart, hands the figure to `Plotly.react()`, and writes the
+  one-line insight from the same rows. It also handles the filters, the SQL panel and
+  the Portfolio and Database pages. The only things it loads from the internet are the
+  Google Fonts; without a connection it falls back to system fonts.
+- **Maps and state outlines:** Plotly's built-in U.S. maps download their state shapes
+  from the internet, so this app ships its own copy instead:
+  - **`static/geo/states-10m.json`:** U.S. Census Bureau state boundaries in TopoJSON
+    form, from the open-source [us-atlas](https://github.com/topojson/us-atlas) package
+    (ISC license; the Census data is public domain). Cite it in the report.
+  - **Projection:** `figures.py` decodes the file and projects both the crash locations
+    and the state outlines with the same Albers projection (Alaska and Hawaii as insets).
+  - **Crash map:** a `go.Scattergl` of crash dots, with the borders drawn as lines.
+  - **State filter:** the map zooms to the selected state and outlines it in white.
+- **Resizing:** each chart's container follows its card's width (a `ResizeObserver` in
+  `app.js` calls `Plotly.Plots.resize`). The map and the pedestrian heatmap also set
+  their height from the width, so they keep their shape.
 
-- the SQL columns and rows returned;
-- the exact SQL text after the dashboard filter is applied;
-- query timing;
-- the Plotly figure;
-- author, saved-file source, query type, and talking points;
-- index timing when the chart has an `index` specification.
+## What's on each page
 
-Other routes provide the saved-query portfolio, schema metadata, the EER image,
-and the bundled Plotly JavaScript.
-
-## Main files
-
-| File | Responsibility |
+| Page | Charts (query · member) |
 |---|---|
-| `dashboard/app.py` | Flask routes, database connection, filters, SQL execution, view/index setup |
-| `dashboard/charts.py` | Chart SQL, sources, authors, query types, and talking points |
-| `dashboard/figures.py` | Plotly builders, layout, colors, map projection, and chart-specific formatting |
-| `dashboard/portfolio.py` | Saved-query questions, techniques, insights, member names, and aliases |
-| `dashboard/static/app.js` | Page layout, filters, API calls, SQL panel, portfolio, and database page |
-| `dashboard/static/app.css` | Dashboard design tokens and responsive layout |
-| `dashboard/templates/index.html` | HTML shell |
-| `dashboard/check.py` | Self-check used before a change is considered complete |
+| Overview | crash dot map + KPIs (view `v_crash_facts` · Ryan · **View**), when pedestrians are killed, with live index timing (q31 · Ryan · **Indexing**), deaths by month (q09 · Jue · **Basic**), vehicles by state (saida_q2 · Saida · **Basic**) |
+| Risk | fatal crashes by hour (q05 · Tzu Yang · **Subquery**), how often vehicles roll over (q08 · Tzu Yang · **Basic**), most dangerous seat (saida_q08 · Saida · **Window function**), deadlier weather (q11 · Jue · **CTE**) |
+| Query Portfolio | every file in `sql/queries/`, run live: question → SQL → result → insight |
+| Database | live table / PK / FK / row counts, the final EER diagram, the load pipeline |
 
-## Presentation charts
+That's 8 charts plus the KPI tiles: exactly 2 per member, each tied to that member's own
+SQL, and together they show every query type the rubric lists at least once.
 
-The app intentionally presents exactly two charts per member, for eight charts
-total, while retaining KPI tiles as a separate dashboard component.
+**Controls:**
+- State, area (rural/urban) and month-range filters apply to every chart.
+- Clicking a state's bar on the vehicles chart filters to that state.
+- The map can highlight drinking-driver, after-dark or pedestrian crashes.
+- Hovering any mark shows its numbers.
+- Plotly's toolbar (top-right of each chart on hover) downloads the chart as a PNG,
+  which is handy for the report and slides.
 
-| Page | Chart | Saved SQL | Member | Type |
-|---|---|---|---|---|
-| Overview | Crash map and KPI tiles | `sql/schema/views.sql` | Ryan | View |
-| Overview | When pedestrians are killed | `q31_pedestrian_deaths_index.sql` | Ryan | Indexing |
-| Overview | Deaths by month | `09_monthly_stats.sql` | Jue | Basic SQL |
-| Overview | Vehicles by state | `saida_q2_basic.sql` | Saida | Basic SQL |
-| Risk | Fatal crashes by hour | `q05_fatal_crashes_by_time.sql` | Tzu Yang | Subquery |
-| Risk | Vehicle rollover rate | `q08_rollover_by_vehicle_count.sql` | Tzu Yang | Basic SQL |
-| Risk | Most dangerous seat | `saida_q08_advanced_window_seat_rank.sql` | Saida | Window function |
-| Risk | Deaths by weather | `11_weather_when_avg_death.sql` | Jue | CTE |
+## Notes
 
-Together the presented charts cover the six required query types: basic SQL,
-subquery, CTE, window function, view, and indexing. The Query Portfolio page
-still lists and runs every file in `sql/queries/`.
-
-## Dashboard rules
-
-- Every displayed number must come from live SQL rows; do not hard-code data.
-- Use PyMySQL parameters for filters. Never interpolate request values into SQL.
-- Chart SQL must be read-only.
-- Keep the existing Flask, PyMySQL, Plotly, and plain-JavaScript stack.
-- Keep the dashboard usable offline. Plotly.js and state geometry are bundled
-  locally; only the optional font request may be remote.
-- Reuse the existing layout and color constants.
-- Never use Plotly geo/map traces that fetch shapes from the internet. The map
-  uses the bundled TopoJSON and the projection helpers in `figures.py`.
-- Keep one author per chart and exactly two presented charts per member.
-- Do not silently edit another member's saved SQL. Ask the owner and document
-  any dashboard-specific variation in `SOURCES`.
-
-## Filters and interactions
-
-The global controls are state, rural/urban area, and month range. State-comparison
-charts intentionally ignore the state filter and highlight the selected state.
-The map has risk-layer tabs, the vehicle-by-state chart supports click-to-filter,
-and the SQL button opens the query/result panel.
-
-Chart heights are adjusted by the browser's `ResizeObserver`. Do not add fixed
-widths or remove the responsive resize logic without checking both a narrow and
-wide viewport.
-
-## Offline map assets
-
-`static/geo/states-10m.json` contains the bundled state boundaries. The map
-projection in `figures.py` draws both crash points and state borders locally,
-including Alaska and Hawaii insets. It does not need a network map service.
-
+- The monthly chart sums `FATALS` from `accident` directly. `09_monthly_stats.sql`
+  sums it after joining to `person`, which counts each crash's deaths once per person.
+- Charts that compare states (the state map, vehicles by state) ignore the state filter and
+  highlight the selected state instead.
