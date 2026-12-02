@@ -1,34 +1,44 @@
 # FARS 2024 dashboard
 
-An interactive web app on top of our MySQL database. Every chart is a live SQL
-query: change a filter and the page re-runs the queries and redraws.
+The dashboard is a Flask web application that runs the team's SQL live against
+the MySQL `fars` database. Filters are sent as query parameters, the chart is
+rebuilt from the returned rows, and each card exposes the SQL, author, source
+file, timing, and result rows.
 
-## Run it
+## Start the dashboard
 
-You need the `fars` database built first (see [docs/database-setup.md](../docs/database-setup.md)).
-From the repository root:
+Build the database first with [`docs/database-setup.md`](../docs/database-setup.md).
+Then run from the repository root:
 
 ```bash
 # 1. one-time: indexes (q21, q31 and the index chart) and the saved view used by the dashboard and q22
 mysql -u root -p < sql/schema/indexes.sql
 mysql -u root -p < sql/schema/views.sql
 
-# 2. one-time: Python packages (Flask, Plotly, PyMySQL, python-dotenv)
-python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-
-# 3. your MySQL login (never committed)
-cp .env.example .env               # then type your password into .env
-
-# 4. start it
+cp .env.example .env                  # fill in MYSQL_* values; never commit it
+python dashboard/check.py
 python dashboard/app.py
-```
+~~~
 
-Then open <http://127.0.0.1:8050>. (Not Flask's usual port 5000: on macOS, AirPlay Receiver already uses it. To pick another port: `DASHBOARD_PORT=5050 python dashboard/app.py`.) The green dot in the top bar means it reached
-MySQL. If `views.sql` wasn't run, the app creates `v_crash_facts` on start.
+Open <http://127.0.0.1:8050>. Use another port when necessary:
 
-**Presenting?** Follow [DEMO.md](DEMO.md): the setup checklist, a 3-minute click-by-click script mapped to the rubric, and what to do if something goes wrong.
+~~~bash
+DASHBOARD_PORT=5050 python dashboard/app.py
+~~~
+
+The app reads `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`,
+`MYSQL_DB`, and `DASHBOARD_PORT` from `.env` or the process environment.
+The default database is `fars`.
+
+Before saying that a dashboard change is complete, run:
+
+~~~bash
+python dashboard/check.py
+~~~
+
+The check needs a running MySQL server with the final database loaded. It
+verifies the chart registries, SQL rules, query metadata, live chart responses,
+saved query responses, and page routes.
 
 ## Architecture
 
