@@ -220,10 +220,6 @@ svg text { font-family: var(--font); }
 .unit-grid i { width: 15px; height: 15px; border-radius: 50%; display: block; }
 .unit .num { font: 700 30px var(--display); text-align: center; }
 .unit .sub { font-size: 13px; color: var(--ink-2); text-align: center; }
-.holidays { display: flex; flex-wrap: wrap; gap: 8px; }
-.holidays span { font-size: 13px; background: var(--surface-2); border-radius: 8px; padding: 6px 10px; }
-.holidays b { color: var(--amber-hi); }
-.holidays b.low { color: var(--ink-2); }
 .scroll-x { overflow-x: auto; }
 
 /* ---------------------------------------------------------------- portfolio */
@@ -270,3 +266,37 @@ pre.explain { margin: 0; padding: 14px 16px; font: 12px/1.6 var(--mono); color: 
 .recap dd { margin: 2px 0 0; font-size: 15px; color: var(--ink); }
 
 .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding-top: 20px; padding-bottom: 32px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+
+/* ---- query types: one tag style for all types (the label carries the meaning, not a color) */
+.qtype-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; min-height: 22px; }
+.qtype { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 6px; border: 1px solid rgba(233, 162, 59, .55); background: rgba(233, 162, 59, .1); color: var(--amber-hi); font: 600 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.qtype.sm { height: 18px; padding: 0 6px; margin: 4px 0 0 6px; font-size: 9.5px; }
+.qtype.missing { border-color: var(--critical); color: var(--critical); background: transparent; }
+.qtech { font: 500 12px var(--mono); color: var(--muted); }
+
+/* ---- coverage strip under the page title */
+.coverage { margin: 0 0 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.cov-title { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 10px; }
+.cov-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
+.cov-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cov-item a { font-size: 13px; color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted var(--line-2); }
+.cov-item a:hover { color: var(--ink); border-bottom-color: var(--amber); }
+.cov-none { font-size: 13px; color: var(--critical); }
+
+/* ---- talking points in the SQL panel */
+.talk { padding: 14px 18px 6px; border-radius: 14px; background: rgba(233, 162, 59, .07); border: 1px solid rgba(233, 162, 59, .25); }
+.talk ul { margin: 10px 0 0; padding-left: 18px; }
+.talk li { margin: 0 0 10px; color: var(--ink-2); font-size: 14.5px; line-height: 1.55; }
+.talk li b { color: var(--ink); }
+
+/* ---- live EXPLAIN ANALYZE comparison under the index chart */
+.race { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); display: grid; gap: 8px; }
+.race-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: 13.5px; color: var(--ink-2); }
+.race-head b { color: var(--ink); }
+.race-row { display: grid; grid-template-columns: 140px minmax(80px, 1fr) 70px; grid-template-areas: "label track ms" ". step step"; align-items: center; gap: 2px 12px; }
+.race-label { grid-area: label; font-size: 13px; color: var(--ink-2); }
+.race-track { grid-area: track; height: 12px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
+.race-track i { display: block; height: 100%; border-radius: 6px; background: var(--muted); }
+.race-row.on .race-track i { background: var(--amber); }
+.race-ms { grid-area: ms; font: 600 13px var(--mono); color: var(--ink); text-align: right; }
+.race-step { grid-area: step; font: 500 11.5px var(--mono); color: var(--muted); }

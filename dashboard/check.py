@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import app as A  # noqa: E402
-from charts import CHARTS, SOURCES  # noqa: E402
+from charts import CHART_TYPES, CHARTS, QUERY_TYPES, REQUIRED_TYPES, SOURCES, TALKING_POINTS  # noqa: E402
 from figures import BUILDERS  # noqa: E402
 from portfolio import MEMBERS, PORTFOLIO  # noqa: E402
 
@@ -31,7 +31,8 @@ def fail(msg):
 js = (HERE / "static" / "app.js").read_text()
 js_ids = set(re.findall(r"\{ id: '([a-z0-9_]+)'", js)) | {"kpis"}
 for name, ids in (("charts.SOURCES", set(SOURCES)), ("figures.BUILDERS", set(BUILDERS) | {"kpis"}),
-                  ("app.js CHARTS", js_ids)):
+                  ("app.js CHARTS", js_ids), ("charts.CHART_TYPES", set(CHART_TYPES)),
+                  ("charts.TALKING_POINTS", set(TALKING_POINTS))):
     if ids != set(CHARTS):
         fail(f"{name} and charts.CHARTS list different chart ids: "
              f"only in CHARTS {sorted(set(CHARTS) - ids)}, only in {name} {sorted(ids - set(CHARTS))}")
@@ -58,6 +59,22 @@ for cid, (files, note) in SOURCES.items():
         if not (A.SQL_DIR / f).exists():
             fail(f"chart '{cid}': source file sql/{f} does not exist")
 
+# ---------------------------------------------------------------- 2b. query types and talking points
+# The rubric grades the variety of the queries we present, so the charts must show
+# every required type at least once, and each chart carries its talking points.
+for cid, (qtype, techniques) in CHART_TYPES.items():
+    if qtype not in QUERY_TYPES:
+        fail(f"chart '{cid}': query type '{qtype}' is not one of {list(QUERY_TYPES)}")
+    if not techniques:
+        fail(f"chart '{cid}': CHART_TYPES has no technique text")
+shown = {CHART_TYPES[c][0] for c in CHARTS if c != "kpis" and c in CHART_TYPES}
+for t in REQUIRED_TYPES:
+    if t not in shown:
+        fail(f"no chart shows a '{QUERY_TYPES[t][0]}' query; every required type needs at least one chart")
+for cid, points in TALKING_POINTS.items():
+    if len(points) < 2 or any(not lead or not text for lead, text in points):
+        fail(f"chart '{cid}': needs at least 2 talking points, each a (lead, text) pair")
+
 # ---------------------------------------------------------------- 3. portfolio metadata
 for q in PORTFOLIO:
     if q["member"] not in MEMBERS:
@@ -80,6 +97,11 @@ for q in filters:
             fail(f"chart '{cid}' {q or '(no filters)'}: {d.get('error', r.status_code)}")
         elif cid != "kpis" and d["rows"] and not d["figure"]:
             fail(f"chart '{cid}' {q or '(no filters)'}: rows came back but no figure was built")
+        elif CHARTS[cid].get("index") and (not d.get("bench") or d["bench"].get("error")):
+            fail(f"chart '{cid}' {q or '(no filters)'}: index timing failed: {(d.get('bench') or {}).get('error')}")
+        elif CHARTS[cid].get("index") and q == "" and CHARTS[cid]["index"]["name"] not in d["bench"]["runs"][1]["step"]:
+            fail(f"chart '{cid}': with no filters MySQL should start from {CHARTS[cid]['index']['name']} "
+                 f"(run sql/schema/indexes.sql); it started with {d['bench']['runs'][1]['step']!r}")
 
 listing = client.get("/api/queries").get_json()["queries"]
 for q in listing:
@@ -97,12 +119,21 @@ for page in ("/", "/vendor/plotly.min.js", "/api/meta", "/api/schema", "/eer.png
         fail(f"{page} did not return 200")
 
 # ---------------------------------------------------------------- 5. rubric minimums (report)
-print("\nCharts per member (rubric: at least 2 each):")
+print("\nCharts per member (team rule: exactly 2 each, one author per chart; rubric: 8+ in total):")
+for cid, s in CHARTS.items():
+    if cid != "kpis" and "&" in s["member"]:
+        fail(f"chart '{cid}' is credited to '{s['member']}': each chart has exactly one member")
 for m in MEMBERS:
     n = sum(1 for cid, s in CHARTS.items() if cid != "kpis" and m in re.split(r"\s*&\s*", s["member"]))
     print(f"  {m:9} {n}")
-    if n < 2:
-        fail(f"{m} has fewer than 2 charts")
+    if n != 2:
+        fail(f"{m} has {n} charts; the team agreed on exactly 2 per member")
+if len(CHARTS) - 1 < 8:
+    fail(f"only {len(CHARTS) - 1} charts; the rubric needs at least 8")
+print("Query types on the charts (rubric: show a variety; all six required):")
+for t in REQUIRED_TYPES:
+    cids = [c for c in CHARTS if c != "kpis" and CHART_TYPES[c][0] == t]
+    print(f"  {QUERY_TYPES[t][0]:16} {', '.join(cids) or '-- missing --'}")
 print("Saved queries per member (rubric: 7 = at least 2 basic + 5 advanced):")
 for m in MEMBERS:
     mine = [q for q in listing if q["member"] == m]
