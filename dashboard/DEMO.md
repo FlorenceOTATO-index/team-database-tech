@@ -1,9 +1,12 @@
-# Dashboard demo plan (about 3 minutes)
+# Dashboard demo plan
 
-This plan maps each step of the demo to the rubric's "Excellent (9–10)" line for
-Interactive App / Dashboard.
+This is a short presentation plan for the final FARS 2024 dashboard. Run the
+database and dashboard setup in [`../docs/database-setup.md`](../docs/database-setup.md)
+before the presentation.
 
-| Rubric asks for | Where we show it |
+## Rubric coverage
+
+| Requirement | Demonstrated by |
 |---|---|
 | Working Flask / Plotly app **hitting the DB** | Green "Live · MySQL · fars" dot in the top bar. Every card's footer says "Live query · ‹file› · N rows · N ms" |
 | **≥ 8 meaningful visuals** or interactive views | 8 charts, exactly 2 per member, plus the KPI tiles, on 2 pages (Overview, Risk), plus the Query Portfolio and Database pages |
@@ -54,12 +57,17 @@ read the notes out loud once. They're written from the SQL, but you're the one
 answering questions on it. To change the wording, edit `TALKING_POINTS` in
 `dashboard/charts.py`.
 
-## If something goes wrong
+Each member should open the SQL panel for both charts before presenting and
+read the talking points in `dashboard/charts.py`. Explain the result as a
+pattern within fatal crashes, not as a causal estimate.
 
-| What you see | Do this |
+## Recovery checklist
+
+| Problem | Action |
 |---|---|
-| Red dot: "Database not reachable" | MySQL isn't running or `.env` is wrong. Start MySQL and restart the app |
-| "Address already in use" when starting | Something else is on 8050: `DASHBOARD_PORT=5050 python dashboard/app.py` |
-| A card says "Query failed" | Click its **SQL** button to see the error, then **Reset** the filters |
-| No internet in the room | Nothing to do. Everything runs locally; only the fonts change |
-| Anything else | Use the backup screenshots in the slides (hover a chart and click its camera icon to download a PNG) |
+| Red/offline status | Start MySQL, verify `.env`, and restart the app |
+| Port already in use | Run `DASHBOARD_PORT=5050 python dashboard/app.py` |
+| One card fails | Open its SQL panel, read the error, and reset filters |
+| No internet | The charts and map remain local; only optional fonts may change |
+| Demo machine unavailable | Use exported chart images or report slides as backup |
+
