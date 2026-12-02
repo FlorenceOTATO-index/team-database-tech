@@ -23,13 +23,16 @@ from dotenv import load_dotenv
 from flask import Flask, abort, jsonify, render_template, request, send_file
 
 import plotly
-from charts import CHARTS, SOURCES
+from charts import CHART_TYPES, CHARTS, QUERY_TYPES, SOURCES, TALKING_POINTS
 from figures import build as build_figure
 from portfolio import AUTHOR_ALIASES, MEMBERS, PORTFOLIO
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
 QUERY_DIR = SQL_DIR / "queries"
+# Saved queries a member keeps in their own folder (contributions/<name>/sql/), if any.
+# They are listed, run and shown exactly like the files in sql/queries/.
+CONTRIB_DIRS = sorted((ROOT / "contributions").glob("*/sql"))
 AUTHORS = {q["file"]: q["member"] for q in PORTFOLIO}
 AUTHORS.update({"views.sql": "Ryan", "indexes.sql": "Ryan"})
 VIEWS_SQL = ROOT / "sql" / "schema" / "views.sql"
@@ -39,6 +42,13 @@ EER_IMAGE = ROOT / "notebooks" / "saida" / "Final_EER.png"
 
 load_dotenv(ROOT / ".env")
 app = Flask(__name__)
+
+
+@app.context_processor
+def asset_version():
+    """?v=<last change> on app.js / app.css so browsers never run a stale copy after an update."""
+    static = Path(app.static_folder)
+    return {"v": int(max((static / f).stat().st_mtime for f in ("app.js", "app.css")))}
 
 
 # ---------------------------------------------------------------- database
@@ -136,6 +146,51 @@ def header_info(text, filename):
     return member, level, question
 
 
+# ---------------------------------------------------------------- index timing
+# One table access in an EXPLAIN ANALYZE plan, e.g.
+#   -> Covering index lookup on p using idx_person_type_severity (PER_TYP = 5, INJ_SEV = 4)
+#      (cost=741 rows=7080) (actual time=0.0856..1.11 rows=7080 loops=1)
+PLAN_STEP = re.compile(
+    r"-> ((?:Covering index lookup|Index lookup|Covering index range scan|Index range scan|Covering index scan|"
+    r"Index scan|Table scan) on (?!<)\w+[^\n]*?)\(actual time=[\d.e+-]+\.\.[\d.e+-]+ rows=([\d.e+]+)")
+
+
+def index_race(spec, sql, params):
+    """Run a chart's query under EXPLAIN ANALYZE twice: once with its index hidden
+    (IGNORE INDEX) and once as is. Returns the total time and the first table the
+    plan reads (the "driving" table) for each run."""
+    idx = spec["index"]
+    aliases = dict((a, t) for t, a in re.findall(r"(?i)(?:from|join)\s+(\w+)\s+(?:as\s+)?(\w+)", sql))
+    runs = []
+    for label, q in (("Without the index", sql.replace(idx["hide"], f"{idx['hide']} IGNORE INDEX ({idx['name']})", 1)),
+                     ("With the index", sql)):
+        plan = run("EXPLAIN ANALYZE " + q, params)[1][0][0]
+        total = float(re.search(r"actual time=[\d.e+-]+\.\.([\d.e+-]+)", plan).group(1))
+        step = PLAN_STEP.search(plan)
+        text = re.split(r"\s+(?:over )?\(|, with ", step.group(1))[0] if step else ""   # drop the conditions and cost
+        text = re.sub(r" on (\w+)", lambda m: " on " + aliases.get(m.group(1), m.group(1)), text)
+        runs.append({"label": label, "ms": round(total, 1), "step": text.strip(),
+                     "rows": int(float(step.group(2))) if step else None, "uses_index": idx["name"] in plan})
+    return {"index": idx["name"], "table": idx["table"], "runs": runs}
+
+
+# ---------------------------------------------------------------- query types
+TYPE_PATTERNS = [
+    ("index", r"(?i)\bindex|explain"),
+    ("view", r"\bVIEW\b|(?i:\bviews?\b)|\bv_\w+"),
+    ("window", r"(?i)\bover\b|window|rank|\blag\b|\blead\b|row_number|ntile"),
+    ("cte", r"\bCTEs?\b"),
+    ("subquery", r"(?i)subquer|exists|derived table"),
+    ("other", r"(?i)rollup|intersect|except|union"),
+]
+
+
+def query_types(technique, level):
+    """The query types a saved query shows, from its technique line (Portfolio tags)."""
+    found = [k for k, pat in TYPE_PATTERNS if re.search(pat, technique or "")]
+    return found or ["basic"]
+
+
 # ---------------------------------------------------------------- filters
 def filter_clause(include_state=True, alias="a"):
     args = request.args
@@ -166,7 +221,9 @@ def readable_sql(sql, params):
 # ---------------------------------------------------------------- pages
 @app.route("/")
 def index():
-    return render_template("index.html")
+    resp = app.make_response(render_template("index.html"))
+    resp.headers["Cache-Control"] = "no-cache"      # always check for a newer page (and its ?v= assets)
+    return resp
 
 
 @app.route("/eer.png")
@@ -188,7 +245,9 @@ def meta():
     with connect() as conn:
         version = conn.get_server_info()
     return jsonify(states=[{"code": r[0], "name": r[1], "crashes": r[2]} for r in rows],
-                   database=os.getenv("MYSQL_DB", "fars"), version=version)
+                   database=os.getenv("MYSQL_DB", "fars"), version=version,
+                   query_types={k: {"label": v[0], "means": v[1]} for k, v in QUERY_TYPES.items()},
+                   chart_types={cid: t[0] for cid, t in CHART_TYPES.items()})
 
 
 @app.route("/api/chart/<cid>")
@@ -207,7 +266,16 @@ def chart(cid):
     ctx = {"state": request.args.get("state", type=int), "area": params.get("area"), "m1": params["m1"], "m2": params["m2"],
            "highlight": request.args.get("hl", "drinking")}
     fig = build_figure(cid, cols, rows, ctx)
+    qtype, techniques = CHART_TYPES[cid]
+    bench = None
+    if spec.get("index"):
+        try:
+            bench = index_race(spec, sql, params)
+        except pymysql.MySQLError as exc:
+            bench = {"error": str(exc)}
     return jsonify(id=cid, file=spec["file"], member=spec["member"], sources=sources, note=note,
+                   type=qtype, type_label=QUERY_TYPES[qtype][0], techniques=techniques,
+                   talk=TALKING_POINTS.get(cid, []), bench=bench,
                    columns=cols, rows=rows, ms=ms, sql=readable_sql(sql, params),
                    figure=json.loads(fig.to_json()) if fig is not None else None)
 
@@ -219,32 +287,50 @@ def plotly_js():
                      mimetype="application/javascript", max_age=86400)
 
 
+def saved_queries():
+    """{file name: path} for every saved query: sql/queries/ first, then members' own folders."""
+    files = {}
+    for folder in [QUERY_DIR, *CONTRIB_DIRS]:
+        for p in sorted(folder.glob("*.sql")):
+            files.setdefault(p.name, p)
+    return files
+
+
 @app.route("/api/source")
 def source():
     """The saved .sql file behind a chart, exactly as it is in the repo."""
     path = (SQL_DIR / request.args.get("path", "")).resolve()
-    if path.suffix != ".sql" or path.parent not in (QUERY_DIR, SQL_DIR / "schema") or not path.exists():
+    allowed = (QUERY_DIR, SQL_DIR / "schema", *CONTRIB_DIRS)
+    if path.suffix != ".sql" or path.parent not in allowed or not path.exists():
         abort(404)
     return jsonify(path=str(path.relative_to(ROOT)), author=AUTHORS.get(path.name, ""), text=path.read_text())
 
 
 @app.route("/api/queries")
 def queries():
-    on_disk = {p.name for p in QUERY_DIR.glob("*.sql")}
+    on_disk = saved_queries()
     items = [dict(q, exists=q["file"] in on_disk) for q in PORTFOLIO]
     known = {q["file"] for q in PORTFOLIO}
     items = [q for q in items if q["exists"]]           # only queries actually in the repo
-    for f in sorted(on_disk - known):                   # saved queries not described in portfolio.py yet
-        member, level, question = header_info((QUERY_DIR / f).read_text(), f)
+    for f in sorted(set(on_disk) - known):              # saved queries not described in portfolio.py yet
+        member, level, question = header_info(on_disk[f].read_text(), f)
         items.append({"file": f, "member": member, "level": level, "question": question,
                       "technique": "", "insight": "", "exists": True})
-    return jsonify(members=MEMBERS, queries=items)
+    for q in items:
+        q["path"] = str(on_disk[q["file"]].relative_to(ROOT))
+        if not q["technique"]:
+            t = re.search(r"(?ims)^\s*--\s*Technique:\s*(.+?)(?:\n\s*--\s*\n|\n\s*--\s*[A-Z][a-z]+:|\n[^-])",
+                          on_disk[q["file"]].read_text())
+            q["technique"] = re.sub(r"\s*\n\s*--\s*", " ", t.group(1)).strip() if t else ""
+        q["types"] = query_types(q["technique"], q["level"])
+    return jsonify(members=MEMBERS, queries=items,
+                   query_types={k: v[0] for k, v in QUERY_TYPES.items()})
 
 
 @app.route("/api/queries/<name>")
 def query_run(name):
-    path = QUERY_DIR / name
-    if path.suffix != ".sql" or path.parent != QUERY_DIR or not path.exists():
+    path = saved_queries().get(name)
+    if path is None:
         abort(404)
     text = path.read_text()
     results = []
