@@ -1,85 +1,64 @@
-# Saida — SQL portfolio (final presentation)
+# Saida — SQL portfolio
 
-Seven new queries: **2 basic + 5 advanced**, each in its own file.
-Every advanced query uses a **different** technique, so my set alone
-covers five of the rubric's categories.
+This folder contains Saida's final-presentation SQL set. The seven final files are
+two basic queries and five advanced queries, with one primary technique
+demonstrated by each advanced query.
 
-## Coverage
+## Final presentation set
 
-| File | Type | Technique | Question |
+| File | Level | Main technique | Question |
 |---|---|---|---|
-| `saida_q05_basic_work_zone.sql` | basic | WHERE + lookup join + GROUP BY | How many fatal crashes were in a road work zone? |
-| `saida_q06_basic_seat_position.sql` | basic | 2-table join + GROUP BY + LIMIT | Where were people sitting? |
-| `saida_q07_advanced_view_occupant_safety.sql` | advanced | **VIEW** | Did the air bag deploy, and who survived? |
-| `saida_q08_advanced_window_seat_rank.sql` | advanced | **WINDOW FUNCTION** (`RANK()`) | Which seat is the most dangerous? |
-| `saida_q09_advanced_subquery_parked_units.sql` | advanced | **SUBQUERY** (`IN`) | Are crashes with a parked/working vehicle deadlier? |
-| `saida_q10_advanced_cte_school_bus.sql` | advanced | **CTE** | How do school-bus crashes compare? |
-| `saida_q11_advanced_index_school_bus.sql` | advanced | **INDEXING** (`EXPLAIN ANALYZE`) | How much faster is the school-bus filter with an index? |
+| `saida_q05_basic_work_zone.sql` | Basic | lookup join, filter, grouping | How many fatal crashes happened in a road work zone? |
+| `saida_q06_basic_seat_position.sql` | Basic | two-table join, grouping, ordering | Where were people sitting? |
+| `saida_q07_advanced_view_occupant_safety.sql` | Advanced | saved view | How does air-bag deployment line up with occupant deaths? |
+| `saida_q08_advanced_window_seat_rank.sql` | Advanced | `RANK() OVER` | Which seat is the most dangerous? |
+| `saida_q09_advanced_subquery_parked_units.sql` | Advanced | `IN` subquery | Are parked/working-vehicle crashes deadlier? |
+| `saida_q10_advanced_cte_school_bus.sql` | Advanced | CTE | How do school-bus crashes compare with other fatal crashes? |
+| `saida_q11_advanced_index_school_bus.sql` | Advanced | index and `EXPLAIN ANALYZE` | How much work does an index remove from a selective filter? |
 
-Plus my four from the mid-presentation: `saida_q1_basic`, `saida_q2_basic`,
-`saida_q3_advanced` (subquery), `saida_q4_advanced` (CTE).
+The earlier files `saida_q1_basic.sql` through `saida_q4_advanced.sql` remain
+part of the mid-presentation work and are still valid saved queries.
 
-## No overlap with teammates
+## Prerequisites and run order
 
-Checked against every file in `sql/queries/` on 2026-11-27.
+Run the final database load first. Then:
 
-| Topic | Who |
-|---|---|
-| alcohol, driver age, EMS, seatbelts, prior DWI, vehicle age, holidays, hit-and-run, wrong-way, drugs | Ryan |
-| time of day, one vs many vehicles, speeding, rollover | Matt |
-| monthly, day of week, weather | Jue |
-| **work zones, seat position, air bags, parked/working vehicles, school buses** | **mine — untouched by anyone** |
+1. Run `saida_q07_advanced_view_occupant_safety.sql` if the later seat query
+   needs the `v_occupant_safety` view.
+2. Run the remaining queries in any order.
+3. Run `saida_q11_advanced_index_school_bus.sql` only in the physical `fars`
+   database, because its result depends on a real index and `EXPLAIN ANALYZE`.
 
-Ryan's view `v_crash_facts` is crash-level; my `v_occupant_safety` is
-person-level, so the two do not overlap. His indexes are on
-`accident(STATE, MONTH)` and `vehicle(PREV_DWI)`; mine is on
-`accident(SCH_BUS)`. Matt's M01-M07 use window functions, CTEs and
-rollups, with no indexing at all.
+The dashboard's Query Portfolio page runs saved files live. Its own startup code
+also prepares the reusable dashboard view and measured indexes.
 
-## Run order
+The optional `fars_analysis_31` schema in [`../../sql/tools/final_31_table.sql`](../../sql/tools/final_31_table.sql)
+contains views over `fars`. It is useful in Workbench, but physical index
+experiments must run against the real `fars` tables.
 
-1. `saida_q07_...` — creates the view that Q08 reads from
-2. Everything else in any order
-3. `saida_q11_...` creates an index; the file has the `DROP INDEX` to undo it
+## Interpretation cautions
 
-Every file names its tables as `fars.<table>`, or opens with `USE fars;`,
-so they run the same whether `fars` or Matt's `fars_analysis_31` view
-workspace is the selected schema in Workbench.
+- FARS contains fatal crashes only. These queries compare severity within that
+  fatal-crash population; they do not estimate the risk of being in a crash.
+- Air-bag deployment is associated with crash severity and should not be
+  described as a causal protective/harmful effect from these counts alone.
+- Unknown and not-applicable FARS codes must remain visible or be explicitly
+  excluded with a documented reason.
+- A join from crash to person or vehicle can multiply crash rows. Use
+  crash-level aggregation or `COUNT(DISTINCT ST_CASE)` when the question is
+  about crashes.
+- Index results are machine- and optimizer-dependent. Report the actual
+  `EXPLAIN ANALYZE` output from the run used in the presentation.
 
-## Results — all seven run 2026-11-27
+## Consistency checks
 
-| Q | Headline |
-|---|---|
-| 05 | 763 work-zone crashes, 850 deaths — 2.1% of all crashes; Construction is 58% of them |
-| 06 | 70% of occupants were in the driver's seat; 86% in the front row |
-| 07 | Air bag deployed → 46.6% died; not deployed → 32.2%. Confounded, not causal |
-| 08 | Driver's seat ranks 1st at 44.2% died. Front row is 1.9× deadlier than the second row |
-| 09 | Parked/working vehicle in 2.9% of crashes; no deadlier (1.10 vs 1.08) — a null result |
-| 10 | School buses in 92 crashes; 2× the people involved, only 11% more deaths |
-| 11 | Index cuts rows read 36,297 → 92; about 55× faster |
+The saved files intentionally share totals that can be used as cross-checks:
 
-### Consistency checks, all passing
+- the crash partitions in the parked/working-vehicle and school-bus queries
+  should add back to 36,297 crashes;
+- the corresponding death totals should add back to 39,254;
+- seat-position counts should agree with the occupant population used by the
+  view;
+- the indexed school-bus query should return the same rows before and after
+  the index, while changing the access plan.
 
-These are worth one slide sentence, because they show the queries agree
-with each other rather than each being run in isolation.
-
-- **36,297 crashes** — Q09 (35,227 + 1,070) and Q10 (36,205 + 92) both
-  partition the whole `accident` table and both add up.
-- **39,254 deaths** — Q09 and Q10 produce the same total independently.
-- **79,306 occupants** — Q06 counts them straight from `person`; Q08
-  reaches the same seat counts row for row through the view.
-- **92 school-bus crashes, 110 deaths** — Q10 reaches them through a CTE
-  over the whole table, Q11 through an index lookup. Different plans,
-  same answer.
-- **`INJ_SEV = 4` is the fatal code** — confirmed by arithmetic, not
-  assumed: 30,768 occupant deaths plus 8,486 non-motorist deaths equals
-  Q09's 39,254 total, and 8,486 of 9,020 non-motorists is 94.1%, which
-  is what a pedestrian-fatality rate should look like.
-
-Re-verified on 2026-11-30 with `saida_verify_all_results.sql`, which
-re-measures all 22 numbers in one run. All matched.
-
-Note two figures that are both correct for different populations:
-**30,768** is every vehicle occupant who died (of 79,306); **30,741** is
-the subset inside the 8 air-bag groups Q07 keeps after
-`HAVING COUNT(*) >= 500` (of 79,244). The death rate is 38.8% either way.

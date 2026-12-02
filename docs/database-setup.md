@@ -1,163 +1,183 @@
-# MySQL Database Setup
+# MySQL database setup
 
-The MySQL schema and data-loading pipeline are now complete.
+This is the canonical setup for the final FARS 2024 database. Run commands from
+the repository root with MySQL 8.
 
-The final database contains:
+A successful load contains:
 
-- 53 relational tables
-- 53 primary keys
-- 44 foreign key constraints
-- 2,173,931 rows across the final tables
+- 53 final tables in the `fars` database;
+- 39 staged CSV inputs: 36 processed source files plus `code_labels`, `county`,
+  and `city`;
+- 53 expected target row counts;
+- 2,173,931 expected rows across the final tables;
+- foreign keys enabled throughout the normalized load.
 
-All 39 processed CSV files were successfully loaded and verified.
+The scripts in `sql/schema/01_create_core_tables.sql`,
+`02_create_child_tables.sql`, `03_create_lookups.sql`, and
+`04_constraints_indexes.sql` are historical/prototype schema work. Do not use
+them for the final load.
 
-## 1. Pull the latest repository
+## 1. Prepare the repository
 
-After this PR is merged:
-
-```bash
+~~~bash
 git checkout main
 git pull origin main
-```
 
-Run the following commands from the repository root.
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+~~~
 
-## 2. Create the MySQL schema
+Fill in the local MySQL values in `.env`. The file is gitignored.
 
-```bash
-/usr/local/mysql/bin/mysql -u root -p < sql/schema/01_create_tables.sql
-```
+Confirm that the processed files exist:
 
-This creates the `fars` database and its 53 tables.
+~~~bash
+find data/processed -maxdepth 1 -name '*.csv' | wc -l       # 36
+find data/processed/lookups -maxdepth 1 -name '*.csv' | wc -l # 4, including label_conflicts
+~~~
+
+If the processed files are missing, download raw data and rebuild them:
+
+~~~bash
+python scripts/download_data.py
+python -m src.etl.clean_raw
+~~~
+
+## 2. Create the final schema
+
+Run this on a fresh or intentionally empty `fars` database:
+
+~~~bash
+mysql -u root -p < sql/schema/01_create_tables.sql
+~~~
+
+The script creates the `fars` database and all 53 tables in dependency order.
+It does not erase an existing populated `fars` database. To reload from
+scratch, back up anything important and reset the database intentionally before
+running this step.
 
 ## 3. Create staging tables
 
-```bash
-/usr/local/mysql/bin/mysql -u root -p < sql/load/01_load_staging_tables.sql
-```
+~~~bash
+mysql -u root -p < sql/load/01_load_staging_tables.sql
+~~~
 
-This creates the temporary `fars_stage` database.
+This recreates only the throwaway `fars_stage` database. The staging tables use
+text columns so that the source CSV values are preserved before transformation.
 
-All staging columns are stored as text so the CSV data is preserved before type conversion.
+## 4. Enable local CSV loading
 
-## 4. Enable LOCAL INFILE
+Check the server setting:
 
-Check whether it is enabled:
-
-```sql
+~~~sql
 SHOW VARIABLES LIKE 'local_infile';
-```
+~~~
 
-If it is OFF, run in MySQL Workbench:
+If it is disabled and you have permission, enable it for the load:
 
-```sql
+~~~sql
 SET GLOBAL local_infile = ON;
-```
+~~~
 
-## 5. Load the processed CSV files
+The client must also be started with `--local-infile=1` in the next step.
 
-Run:
+## 5. Load all 39 staging inputs
 
-```bash
-/usr/local/mysql/bin/mysql --local-infile=1 -u root -p < sql/load/02_load_staging_data.sql
-```
+~~~bash
+mysql --local-infile=1 -u root -p < sql/load/02_load_staging_data.sql
+~~~
 
-A successful staging load should show all 39 files as `PASS`, for example:
+This loads the 36 processed source CSVs and the three staged lookup CSVs. The
+`label_conflicts.csv` report is intentionally not loaded.
 
-```text
-staging_table    expected_rows    actual_rows    load_warnings    status
+## 6. Load the normalized tables
 
-accident         36297            36297          0                PASS
-person           88326            88326          0                PASS
-vehicle          56011            56011          0                PASS
-...
-```
+Run scripts 03 through 11 in numeric order:
 
-All 39 rows should show:
+~~~bash
+for f in \
+  sql/load/03_load_reference.sql \
+  sql/load/04_load_accident.sql \
+  sql/load/05_load_crash_unit.sql \
+  sql/load/06_load_vehicle_parkwork.sql \
+  sql/load/07_load_person.sql \
+  sql/load/08_load_crash_children.sql \
+  sql/load/09_load_vehicle_children.sql \
+  sql/load/10_load_unit_children.sql \
+  sql/load/11_load_person_children.sql
+do
+  mysql -u root -p < "$f" || exit 1
+done
+~~~
 
-```text
-load_warnings = 0
-status = PASS
-```
+Each script checks its prerequisites and refuses to continue when an earlier
+phase is incomplete. Keep foreign-key checks enabled.
 
-## 6. Load the normalized database
+## 7. Verify the import
 
-Run scripts 03 through 11 in order:
+~~~bash
+mysql -u root -p -t < sql/load/12_load_verify.sql
+~~~
 
-```bash
-cat sql/load/03_load_reference.sql \
-    sql/load/04_load_accident.sql \
-    sql/load/05_load_crash_unit.sql \
-    sql/load/06_load_vehicle_parkwork.sql \
-    sql/load/07_load_person.sql \
-    sql/load/08_load_crash_children.sql \
-    sql/load/09_load_vehicle_children.sql \
-    sql/load/10_load_unit_children.sql \
-    sql/load/11_load_person_children.sql \
-| /usr/local/mysql/bin/mysql -u root -p
-```
+The verification script checks:
 
-If the command finishes without an error, the tables have been loaded.
+- all 39 staging inputs and their row counts;
+- zero `LOAD DATA` warnings;
+- all 53 final tables;
+- all 53 expected target row counts;
+- transformed relations such as `calendar`, `crash_unit`, `vin_detail`,
+  `death_time`, and the lookup tables;
+- selected source-value and NULL/blank conversions.
 
-## 7. Verify the database
+Do not remove staging until this script passes.
 
-Run:
+## 8. Remove staging after verification
 
-```bash
-/usr/local/mysql/bin/mysql -u root -p -t < sql/load/12_load_verify.sql
-```
+This step is optional. It drops only `fars_stage` and never drops `fars`:
 
-A successful result should include:
+~~~bash
+mysql -u root -p < sql/load/13_load_drop_staging.sql
+~~~
 
-```text
-Staging tables present                         39 / 39   PASS
-LOAD DATA warnings                              0 / 0    PASS
+The script refuses to run if the verification step recorded a failure.
 
-fars tables present                            53 / 53   PASS
-fars tables with expected row count            53 / 53   PASS
-Rows loaded into fars                     2173931 / 2173931 PASS
-Foreign key constraints                        44 / 44   PASS
-```
+## 9. Add analytical indexes and views
 
-The final summary should be:
+These are safe to rerun when the definitions are unchanged:
 
-```text
-checks    passed    failed
-29        29        0
-```
+~~~bash
+mysql -u root -p < sql/schema/indexes.sql
+mysql -u root -p < sql/schema/views.sql
+~~~
 
-You can use a screenshot of this output as evidence that the dataset was successfully imported into MySQL.
+`indexes.sql` creates the measured filter indexes used by the portfolio and
+dashboard. `views.sql` creates `v_crash_facts`, the one-row-per-crash view used
+by several queries and dashboard cards.
 
-## 8. SQL exploration
+The dashboard's startup routine can create missing views/indexes, but applying
+these files explicitly makes the database state reproducible and allows the
+index timing examples to use the intended physical indexes.
 
-Once verification passes, the database is ready for individual SQL exploration.
+## 10. Run normalization verification
 
-Use:
+This is a file-level check of the normalization evidence:
 
-```sql
-USE fars;
-```
+~~~bash
+python scripts/verify_normalization.py
+~~~
 
-Each member can then independently write their required:
+It checks keys, functional dependencies, and lossless join-back properties using
+the processed data. It does not replace the MySQL import verification.
 
-- 2 basic SQL queries
-- 2 advanced SQL queries
+## 11. Start the dashboard
 
-Query files can be added under:
+~~~bash
+python dashboard/check.py
+python dashboard/app.py
+~~~
 
-```text
-sql/queries/
-```
+Open <http://127.0.0.1:8050>. See [`../dashboard/README.md`](../dashboard/README.md)
+and [`../dashboard/DEMO.md`](../dashboard/DEMO.md).
 
-For example:
-
-```text
-sql/queries/matt_queries.sql
-sql/queries/ryan_queries.sql
-```
-
-## Notes
-
-`13_load_drop_staging.sql` is optional.
-
-Do not run it until the staging tables are no longer needed for debugging or source-to-target comparison.

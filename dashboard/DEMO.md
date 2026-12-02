@@ -1,58 +1,65 @@
-# Dashboard demo plan (about 3 minutes)
+# Dashboard demo plan
 
-This plan maps each step of the demo to the rubric's "Excellent (9–10)" line for
-Interactive App / Dashboard.
+This is a short presentation plan for the final FARS 2024 dashboard. Run the
+database and dashboard setup in [`../docs/database-setup.md`](../docs/database-setup.md)
+before the presentation.
 
-| Rubric asks for | Where we show it |
+## Rubric coverage
+
+| Requirement | Demonstrated by |
 |---|---|
-| Working Flask / Plotly app **hitting the DB** | Green "Live · MySQL · fars" dot in the top bar. Every card's footer says "Live query · ‹file› · N rows · N ms" |
-| **≥ 8 meaningful visuals** or interactive views | 20 charts on 3 pages, plus the Query Portfolio and Database pages |
-| **Useful controls** (filters / parameters) | State, Rural/Urban and month-range filters re-run every chart. Click a state to filter. Map layer tabs. Hover tooltips |
-| **Smooth, professional demo** | Pages load in about 0.5–1.5 s. Use this script and the setup checklist below |
-| Visuals **clearly tied to SQL outputs** | The **SQL** button on every chart: who wrote it → the saved `.sql` file → the SQL as run with the filters → the result rows |
+| Live database application | Green MySQL status indicator and live-query footer |
+| At least eight meaningful visuals | Eight charts, exactly two presented charts per member, plus KPI tiles |
+| Interactive controls | State, rural/urban area, month range, map layers, hover, and state click |
+| SQL tied to visuals | SQL panel with type, author, exact filtered SQL, source, and result rows |
+| Query variety | Basic SQL, subquery, CTE, window function, view, and indexing |
+| Database design | Database page with live table, key, row-count, and EER information |
 
-## Setup checklist (10 minutes before presenting)
+## Ten-minute setup checklist
 
-1. **Database:** MySQL is running and `.env` has your password. Then run
-   `python dashboard/check.py` and confirm it ends with **All checks passed**.
-2. **Start the app:** `python dashboard/app.py`, then open **http://127.0.0.1:8050**.
-   It's not port 5000, because AirPlay already uses that on Macs.
-3. **Browser:**
-   - Full screen (⌃⌘F on Mac).
-   - Zoom at 100%, or 110% if the projector is small.
-   - Close other tabs and turn on Do Not Disturb.
-4. **Starting view:** click **Reset**, go to **Overview**, and pick the **All crashes**
-   map tab.
-5. **Laptop:** keep it plugged in, with sleep turned off.
+1. Start MySQL and confirm the `fars` database is loaded.
+2. Confirm `.env` contains the correct `MYSQL_*` values.
+3. Run `python dashboard/check.py` and confirm it ends with
+   **All checks passed**.
+4. Run `python dashboard/app.py` and open <http://127.0.0.1:8050>.
+5. Use full-screen browser mode and 100% zoom.
+6. Start on Overview with filters reset and the All crashes map layer selected.
+7. Keep the laptop powered and prevent sleep.
 
-## The script
+## Three-minute script
 
-| # | Time | Do | Say (short) |
-|---|---|---|---|
-| 1 | 0:00 | **Overview.** Point at the green dot, then the KPI tiles. | "Everything on screen is a live query against our 53-table MySQL database." |
-| 2 | 0:15 | **Map tabs:** All crashes → Drinking driver (blue) → Pedestrian or cyclist (pink) | "One dot per crash. Drinking crashes spread into rural areas; pedestrian deaths pack into cities." |
-| 3 | 0:40 | **Filters:** State = Texas (the map zooms in), then Area = Rural, then Jun–Aug | "Every chart re-runs its SQL with these as parameters, in about half a second." |
-| 4 | 1:05 | Click **SQL** on any chart (e.g. *Repeat offenders*). Show the tabs: saved file → As run → Result rows | "Each chart shows who wrote the query, the saved file, the exact SQL with today's filters, and the rows it returned." |
-| 5 | 1:35 | **Reset.** Go to **Behavior** and click a state on the drinking-driver map | "Clicking the map filters the whole dashboard." |
-| 6 | 1:55 | **Survival**: each member points to their chart (see the table below) | One sentence each, reading the insight line under the title. |
-| 7 | 2:30 | **Query Portfolio**: click one query | "All of our saved queries run live here: question → SQL → result → insight." |
-| 8 | 2:50 | **Database** | "Schema, keys and row counts, read live from information_schema." |
+| Time | Action | Suggested explanation |
+|---|---|---|
+| 0:00 | Overview: point to the live status and KPI tiles | “The dashboard is connected to our 53-table MySQL database, and the numbers are live.” |
+| 0:15 | Switch map layers | “The same crash-level view can highlight drinking-driver, after-dark, or non-motorist-fatal crashes.” |
+| 0:40 | Select a state, area, and month range | “These controls become SQL parameters; the charts rerun instead of filtering a static dataset.” |
+| 1:05 | Open the SQL panel on one chart | “Each visual shows its query type, author, exact SQL, result rows, and the note explaining the method.” |
+| 1:30 | Show the pedestrian timing/index chart | “The timing panel compares the plan with and without the documented index.” |
+| 1:45 | Click a state bar in the vehicle chart | “A chart interaction can update the global state filter.” |
+| 2:00 | Read one insight from each member’s charts | “The eight presented charts are two per member and cover all six required SQL types.” |
+| 2:30 | Open Query Portfolio | “The portfolio runs the saved SQL files live and presents question, SQL, result, and insight.” |
+| 2:50 | Open Database | “The database page reads schema, keys, counts, and the EER information from the live database.” |
 
-## Who points at what (at least 2 charts each)
+## Presented chart ownership
 
-| Member | Their charts |
+| Member | Overview/Risk charts |
 |---|---|
-| Ryan | Crash map + KPIs, holiday calendar (q17), drinking-driver map (q01), wrong-way clock (q19), repeat DWI (q14), alcohol/drugs (q20), drinking + speeding after dark (q22), seat belts (q13), car age (q15), rural/urban time of death (q16), EMS (q03) |
-| Tzu Yang | Weekday × hour heatmap (q05), speeding (q07), rollover (q08) |
-| Jue | Weekday × hour heatmap (q10), deaths by month (q09), weather (q11) |
-| Saida | Vehicles by state (saida_q2), what hits pedestrians (saida_q3), walking at night (saida_q4) |
+| Ryan | Crash map/KPIs (view) and pedestrian deaths by time (indexing) |
+| Tzu Yang | Fatal crash hours (subquery) and vehicle rollover (basic SQL) |
+| Jue | Deaths by month (basic SQL) and deaths by weather (CTE) |
+| Saida | Vehicles by state (basic SQL) and most dangerous seat (window function) |
 
-## If something goes wrong
+Each member should open the SQL panel for both charts before presenting and
+read the talking points in `dashboard/charts.py`. Explain the result as a
+pattern within fatal crashes, not as a causal estimate.
 
-| What you see | Do this |
+## Recovery checklist
+
+| Problem | Action |
 |---|---|
-| Red dot: "Database not reachable" | MySQL isn't running or `.env` is wrong. Start MySQL and restart the app |
-| "Address already in use" when starting | Something else is on 8050: `DASHBOARD_PORT=5050 python dashboard/app.py` |
-| A card says "Query failed" | Click its **SQL** button to see the error, then **Reset** the filters |
-| No internet in the room | Nothing to do. Everything runs locally; only the fonts change |
-| Anything else | Use the backup screenshots in the slides (hover a chart and click its camera icon to download a PNG) |
+| Red/offline status | Start MySQL, verify `.env`, and restart the app |
+| Port already in use | Run `DASHBOARD_PORT=5050 python dashboard/app.py` |
+| One card fails | Open its SQL panel, read the error, and reset filters |
+| No internet | The charts and map remain local; only optional fonts may change |
+| Demo machine unavailable | Use exported chart images or report slides as backup |
+
