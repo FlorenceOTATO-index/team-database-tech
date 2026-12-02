@@ -30,7 +30,7 @@ from portfolio import AUTHOR_ALIASES, MEMBERS, PORTFOLIO
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
 QUERY_DIR = SQL_DIR / "queries"
-# Saved queries a member keeps in their own folder (Tzu Yang: contributions/matt/sql/).
+# Saved queries a member keeps in their own folder (contributions/<name>/sql/), if any.
 # They are listed, run and shown exactly like the files in sql/queries/.
 CONTRIB_DIRS = sorted((ROOT / "contributions").glob("*/sql"))
 AUTHORS = {q["file"]: q["member"] for q in PORTFOLIO}

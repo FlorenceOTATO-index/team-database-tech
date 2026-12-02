@@ -71,15 +71,15 @@ app.js  Plotly.react(figure) · type tag · insight sentence from the rows ·
 | `check.py` | the self-check | run it |
 
 Pages: **Overview** (the first chart must stay `map`; it's the hero), **Risk**,
-**Query Portfolio** (runs every file in `sql/queries/` and
-`contributions/*/sql/` live), and **Database** (live schema, keys and row counts).
+**Query Portfolio** (runs every file in `sql/queries/` live, plus any
+`contributions/*/sql/` folder if one comes back), and **Database** (live schema, keys and
+row counts).
 
-Tzu Yang keeps his final queries in `contributions/matt/sql/` (with his own
-`query_specs.py` and `plotly_charts.py`). The app lists, runs and shows those files
-exactly like `sql/queries/`. They stay in the Portfolio but not on the chart pages: the
-team keeps the charts to class-level SQL, and the m-files read as expert-level (decimal
-casts, NULLIF guards, audit columns), so his two charts use his `q05` and `q08` instead.
-Don't copy his files into `sql/queries/`, and don't edit them: ask him.
+Tzu Yang's `m01`–`m07` live in `sql/queries/` (he moved them there in PR #19), with his
+optional figure code in `dashboard/matt_figures.py` and `dashboard/matt_query_specs.py`.
+The chart pages don't use those: the team keeps chart SQL at class level, and the
+m-files read as more expert than that, so his two charts use his `q05` and `q08`.
+His m-files stay in the Portfolio. Don't edit his files: ask him.
 
 Saved queries should read only the 31 core tables in `docs/schema/core-schema.md`
 (Jue's list). The other 22 stay in the database, but a query that needs one should
@@ -283,7 +283,7 @@ all six `REQUIRED_TYPES` (basic SQL, subquery, CTE, window function, view, index
 | Member (`MEMBERS`) | Appears in git / headers as | Their saved queries |
 |---|---|---|
 | Ryan | Ryan Williams | `q01`–`q04`, `q13`–`q22`, `q31` |
-| Tzu Yang | **Matt**, Tzu-Yang Huang | `q05`–`q08`, and `m01`–`m07` in `contributions/matt/sql/` |
+| Tzu Yang | **Matt**, Tzu-Yang Huang | `q05`–`q08` and `m01`–`m07`, all in `sql/queries/` |
 | Jue | Jue Wang, **flore.otato@gmail.com** | `09`–`12`, `q23`–`q30` |
 | Saida | Saida Mahmood | `saida_*` |
 
