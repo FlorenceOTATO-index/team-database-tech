@@ -67,6 +67,11 @@ PORTFOLIO = [
      "question": "How often do drinking and speeding show up together, and is it more common after dark?",
      "technique": "Saved VIEW · GROUP BY … WITH ROLLUP · GROUPING() · window over groups",
      "insight": "After dark, drinking and speeding together appear in 14.1% of fatal crashes, more than double the 6.0% in daylight."},
+    {"file": "q31_pedestrian_deaths_index.sql", "member": "Ryan", "level": "advanced",
+     "question": "When in the week are pedestrians killed, and how much less work does an index on (PER_TYP, INJ_SEV) save?",
+     "technique": "Composite covering index · EXPLAIN ANALYZE · IGNORE INDEX before/after · 3-table JOIN",
+     "insight": "74% of pedestrian deaths happen between 6 pm and 6 am; Saturday 8 pm is the worst hour (122). "
+                "The index cuts the person scan from 88,326 rows to 7,080, about 18× faster for that step."},
     # ---- Tzu Yang (git author "Matt")
     {"file": "q05_fatal_crashes_by_time.sql", "member": "Tzu Yang", "level": "basic",
      "question": "What times of day have the most fatal crashes?",
@@ -130,6 +135,40 @@ PORTFOLIO = [
      "question": "How many crashes and deaths happen in each weather condition?",
      "technique": "LEFT JOIN code_labels · GROUP BY",
      "insight": "75% of fatal crashes (27,161 of 36,297) happened in clear weather."},
+    {"file": "q23_school_bus_crashes_by_state.sql", "member": "Jue", "level": "basic",
+     "question": "Which states have the highest share of fatal crashes involving a school bus?",
+     "technique": "Lookup JOIN · GROUP BY · HAVING · conditional aggregation · LIMIT",
+     "insight": "School-bus crashes are rare everywhere: the top state, South Dakota, is 1.5% (2 of 134 crashes)."},
+    {"file": "q24_weather_by_rural_urban.sql", "member": "Jue", "level": "basic",
+     "question": "How do known weather conditions differ between rural and urban fatal crashes?",
+     "technique": "Two lookup JOINs · WHERE filter · GROUP BY · COUNT and SUM",
+     "insight": "Clear weather dominates both, but fog, smog or smoke shows up in 210 rural crashes vs 138 urban ones, "
+                "even though urban crashes outnumber rural ones."},
+    {"file": "q25_above_average_drinking_speeding_states.sql", "member": "Jue", "level": "advanced",
+     "question": "Which states have an above-average share of crashes with both a drinking driver and speeding?",
+     "technique": "Saved VIEW · CTEs · scalar subqueries · DENSE_RANK() OVER",
+     "insight": "30 states beat the 10.2% average; Montana leads at 21.8%, more than double it."},
+    {"file": "q26_top_crash_hours_by_state.sql", "member": "Jue", "level": "advanced",
+     "question": "Which three hours contribute the largest share of fatal crashes in each state?",
+     "technique": "Saved VIEW · CTEs · ROW_NUMBER() OVER (PARTITION BY state) · partitioned SUM() window",
+     "insight": "8 pm is the single worst hour in 13 states and 5 pm in 12: the evening commute and early night dominate."},
+    {"file": "q27_top_pedestrian_fatal_crash_states.sql", "member": "Jue", "level": "advanced",
+     "question": "Within rural and urban areas, which states have the largest share of crashes that killed a pedestrian?",
+     "technique": "Correlated EXISTS subquery · CTEs · DENSE_RANK() OVER (PARTITION BY area)",
+     "insight": "New Mexico leads both: 39.9% of its urban fatal crashes and 14.0% of its rural ones killed a pedestrian."},
+    {"file": "q28_monthly_rural_urban_fatality_trend.sql", "member": "Jue", "level": "advanced",
+     "question": "How does the number of deaths per crash change month to month in rural vs urban areas?",
+     "technique": "CTEs · CASE · LAG() OVER (PARTITION BY area) · partitioned SUM() window",
+     "insight": "Rural crashes kill more people per crash every month (1.108 vs 1.064 for the year); December is the rural peak at 1.135."},
+    {"file": "q29_index_rural_school_bus_filter.sql", "member": "Jue", "level": "advanced",
+     "question": "Does a composite index make a selective rural school-bus filter faster?",
+     "technique": "CREATE INDEX · ANALYZE TABLE · EXPLAIN ANALYZE · IGNORE INDEX before/after",
+     "insight": "Only 30 of 36,297 crashes match. With the (RUR_URB, SCH_BUS) index MySQL looks up those rows directly "
+                "instead of checking every rural crash."},
+    {"file": "q30_weather_rollup_by_area.sql", "member": "Jue", "level": "advanced",
+     "question": "How do crashes and deaths break down by area and weather, with subtotals and a grand total?",
+     "technique": "CTE · GROUP BY … WITH ROLLUP · GROUPING() · window over grouped results",
+     "insight": "Clear weather is 75.6% of rural and 79.3% of urban crashes; ROLLUP adds each area's subtotal and the grand total in one query."},
     # ---- Saida
     {"file": "saida_q1_basic.sql", "member": "Saida", "level": "basic",
      "question": "How common are crashes that kill 3 to 5 people?",
@@ -174,13 +213,14 @@ PORTFOLIO = [
      "question": "How do school-bus-related crashes compare with all other fatal crashes?",
      "technique": "CTE · scalar subquery for the overall average",
      "insight": "The 92 school-bus crashes averaged 1.20 deaths and 4.3 people involved, vs 1.08 and 2.2 for other crashes."},
-    {"file": "saida_q11_advanced_index_work_zone.sql", "member": "Saida", "level": "advanced",
-     "question": "How much faster does the work-zone filter run with an index?",
+    {"file": "saida_q11_advanced_index_school_bus.sql", "member": "Saida", "level": "advanced",
+     "question": "How much faster does the school-bus filter run once the column has an index?",
      "technique": "CREATE INDEX · EXPLAIN ANALYZE · IGNORE INDEX before/after",
-     "insight": "With idx_accident_wrk_zone the query reads only the 763 work-zone crashes instead of scanning all 36,297 "
-                "(about 8.8 ms to 0.9 ms on our test machine)."},
+     "insight": "With idx_accident_sch_bus MySQL reads only the 92 school-bus crashes instead of all 36,297 "
+                "(395× fewer rows; about 13 ms to 0.25 ms on Saida's laptop)."},
 ]
 
 # Names as they appear in "-- Author:" lines or git, mapped to the team roster.
 AUTHOR_ALIASES = {"ryan williams": "Ryan", "ryan": "Ryan", "matt": "Tzu Yang", "tzu yang": "Tzu Yang",
+                  "tzu-yang huang (matt)": "Tzu Yang", "tzu-yang huang (matt), with ai assistance.": "Tzu Yang",
                   "jue wang": "Jue", "jue": "Jue", "saida mahmood": "Saida", "saida": "Saida"}

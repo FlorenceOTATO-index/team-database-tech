@@ -53,13 +53,16 @@ Flask (app.py)
    1. charts.py   CHARTS[id]["sql"]       run with the filters as parameters (PyMySQL → MySQL `fars`)
    2. figures.py  BUILDERS[id](cols, rows, ctx)   → plotly Figure
    3. returns rows + figure + the exact SQL + timing + source files/authors (charts.SOURCES)
+      + query type (charts.CHART_TYPES) + our notes (charts.TALKING_POINTS)
+      + for a chart with an "index" key: EXPLAIN ANALYZE timings with and without that index
    ▼
-app.js  Plotly.react(figure) · insight sentence from the rows · SQL panel (who wrote it, saved file, SQL as run, rows)
+app.js  Plotly.react(figure) · type tag · insight sentence from the rows ·
+        SQL panel (type, author, our notes, Query tab, Result tab, link to the saved file)
 ```
 
 | File | What it holds | You will touch it to… |
 |---|---|---|
-| `charts.py` | `CHARTS`: SQL per chart. `SOURCES`: saved file(s) + a note per chart | add a chart |
+| `charts.py` | `CHARTS`: SQL per chart. `SOURCES`: saved file(s) + a note per chart. `CHART_TYPES`: the query type each chart demonstrates. `TALKING_POINTS`: the team's notes on it (why this type, how we built it) | add a chart |
 | `figures.py` | one `fig_<id>()` per chart + the `BUILDERS` registry + shared `layout()` and colors | add a chart |
 | `portfolio.py` | `PORTFOLIO`: question / technique / insight per saved query; `MEMBERS`; `AUTHOR_ALIASES` | add a saved query |
 | `static/app.js` | `CHARTS` per page (title, grid span, insight), filters, SQL panel, Portfolio and Database pages | add a chart |
@@ -67,9 +70,20 @@ app.js  Plotly.react(figure) · insight sentence from the rows · SQL panel (who
 | `static/app.css`, `templates/index.html` | the design | don't |
 | `check.py` | the self-check | run it |
 
-Pages: **Overview** (the first chart must stay `map`; it's the hero), **Behavior**,
-**Survival**, **Query Portfolio** (runs every file in `sql/queries/` live), and
-**Database** (live schema, keys and row counts).
+Pages: **Overview** (the first chart must stay `map`; it's the hero), **Risk**,
+**Query Portfolio** (runs every file in `sql/queries/` live, plus any
+`contributions/*/sql/` folder if one comes back), and **Database** (live schema, keys and
+row counts).
+
+Tzu Yang's `m01`–`m07` live in `sql/queries/` (he moved them there in PR #19), with his
+optional figure code in `dashboard/matt_figures.py` and `dashboard/matt_query_specs.py`.
+The chart pages don't use those: the team keeps chart SQL at class level, and the
+m-files read as more expert than that, so his two charts use his `q05` and `q08`.
+His m-files stay in the Portfolio. Don't edit his files: ask him.
+
+Saved queries should read only the 31 core tables in `docs/schema/core-schema.md`
+(Jue's list). The other 22 stay in the database, but a query that needs one should
+say why in its header.
 
 ---
 
@@ -124,8 +138,11 @@ If a file has no `PORTFOLIO` entry, the page still lists it and credits it from 
 
 ## 4. Recipe B: add a chart for a query
 
-A chart's id (lowercase, e.g. `seatpos`) must appear in **four places**. `check.py`
-fails if they don't match.
+Each member has exactly 2 charts (§4 end), so this recipe is for swapping one of a
+member's charts for another of their queries: remove the old id from the same four places.
+
+A chart's id (lowercase, e.g. `seatpos`) must appear in **four files** (six
+registries: steps 1–4). `check.py` fails if they don't match.
 
 1. **`charts.py` → `CHARTS[id]`**
 
@@ -160,6 +177,24 @@ fails if they don't match.
    Paths are relative to `sql/`. The note is shown to viewers, so say honestly how
    the chart's SQL differs from the saved file.
 
+   **`charts.py` → `CHART_TYPES[id]` and `TALKING_POINTS[id]`**
+
+   ```python
+   "seatpos": ("basic", "JOIN · GROUP BY"),          # one of QUERY_TYPES, plus its techniques
+   "seatpos": [("Why basic SQL", "..."), ("How we built it", "..."), ("Watch out", "...")],
+   ```
+
+   The type is the one technique this chart is the team's example of. The notes are
+   written as the team's own notes ("we used...", "we built..."): why we picked that
+   query type, how we built it, and anything to watch out for. No "if asked" bullets.
+   They must match the SQL in `CHARTS[id]` (that is what the panel shows), and the
+   author presents them, so ask them to check the wording.
+
+   Keep chart SQL at the level of the course: SELECT, JOINs, GROUP BY/HAVING, CASE,
+   subqueries, CTEs, window functions (OVER, PARTITION BY, RANK, LAG), views, indexes.
+   Avoid tricks like aggregates nested inside window functions, LEAST/GREATEST
+   thresholds, DECIMAL casts or NULLIF guards; filter or comment instead.
+
 3. **`figures.py` → `def fig_<id>(cols, rows, ctx)`, then add it to `BUILDERS`**
    - Start from `go.Figure(layout=layout(<height>, ...))`. `layout()` applies the dark
      theme, so don't set colors or fonts yourself.
@@ -180,7 +215,7 @@ fails if they don't match.
    - **Never use Plotly geo traces** (`Scattergeo`, `Choropleth`, `Scattermap`). They
      download map shapes from the internet. For maps, use `national_projector()` /
      `state_projector()` / `projected_lines()` with the bundled `geo()` shapes, as
-     `fig_map` and `fig_tilemap` do.
+     `fig_map` does.
 
 4. **`static/app.js` → `CHARTS.<page>`**, in the order it should appear:
 
@@ -204,8 +239,15 @@ fails if they don't match.
 5. **Run `python dashboard/check.py`.** Then open the page at about 1000 px and about
    1440 px wide and look at it: no overlapping labels, nothing cut off.
 
-**Rubric target:** every member needs at least 2 charts tied to their own SQL.
-`check.py` prints the count per member.
+**Team rule: exactly 2 charts per member (8 in total), one author per chart.** The rubric
+asks for at least 8 visuals and at least 2 per member; the team chose exactly 2. `check.py`
+fails on any other count, so a new chart replaces one of that member's two, and only
+with their OK.
+
+**Every query type stays covered.** The rubric grades the *variety* of the queries we
+present ("if every member presents a CTE, coverage is low"), so the 8 charts must show
+all six `REQUIRED_TYPES` (basic SQL, subquery, CTE, window function, view, indexing).
+`check.py` fails if a swap leaves one out.
 
 ---
 
@@ -224,18 +266,25 @@ fails if they don't match.
     2. Add it to the layer list and the `flags` slice (`r[2:5]`) in `fig_map`.
     3. Add it to `LAYER_COLORS` (figures.py).
     4. Add it to `MAP_LAYERS` (app.js) with the same color and the column's `idx`.
-- **SQL panel:** the SQL button on every card shows who wrote the query, the saved
-  file (`/api/source`), the SQL as run, and the rows. It works for any chart that
-  has a `SOURCES` entry.
+- **SQL panel:** the SQL button on every card (it shows the author's name) opens the
+  query type, who wrote it, our notes, a **Query** tab (the SQL as run, with the
+  filters) and a **Result** tab. The full saved file is a link to its Query Portfolio
+  page, not a tab: the team asked to keep the panel to the query and its result.
+- **Index timing:** a chart whose `CHARTS` entry has an `"index"` key (`pedindex`) is run
+  under `EXPLAIN ANALYZE` twice per load by `index_race()` in `app.py`, once with
+  `IGNORE INDEX`. With a state filter MySQL starts from the state index instead, so the
+  two times come out close; the card says so. That is correct, not a bug.
+- **Static files** are served as `app.js?v=<mtime>` and the page is sent `no-cache`, so
+  browsers pick up changes without a hard refresh.
 - **KPI tiles** are not a chart: id `kpis`, with no figure builder.
 
 ## 6. Team roster and credit
 
 | Member (`MEMBERS`) | Appears in git / headers as | Their saved queries |
 |---|---|---|
-| Ryan | Ryan Williams | `q01`–`q04`, `q13`–`q22` |
-| Tzu Yang | **Matt** | `q05`–`q08` |
-| Jue | Jue Wang, **flore.otato@gmail.com** | `09`–`12` |
+| Ryan | Ryan Williams | `q01`–`q04`, `q13`–`q22`, `q31` |
+| Tzu Yang | **Matt**, Tzu-Yang Huang | `q05`–`q08` and `m01`–`m07`, all in `sql/queries/` |
+| Jue | Jue Wang, **flore.otato@gmail.com** | `09`–`12`, `q23`–`q30` |
 | Saida | Saida Mahmood | `saida_*` |
 
 `AUTHOR_ALIASES` in `portfolio.py` maps those names. A new alias goes there; never
@@ -253,8 +302,18 @@ something to fix by reassigning credit.
   in its note.
 - `10_deadliest_days_of_weeks.sql` (Jue) has no `USE fars;`. That's fine in the app;
   it only matters from the command line.
-- `saida_q11_advanced_index_work_zone.sql` leaves its index in place (its `DROP INDEX`
+- `saida_q11_advanced_index_school_bus.sql` leaves its index in place (its `DROP INDEX`
   is commented out). The app tolerates re-runs.
+- The 8 charts were chosen on purpose, one query type each where possible: Ryan `map`
+  (+ KPI tiles; view) and `pedindex` (q31; indexing, written to give the dashboard an
+  index example; it replaced the q17 holiday calendar); Tzu Yang `crashhours` (q05;
+  subquery) and `rollover` (q08; basic), which replaced his M03/M05 charts because those
+  read as expert-level SQL; Jue `monthly` (q09; basic) and `weather` (q11; CTE, since its
+  CTE is used twice: as the rows and inside the subquery for the average); Saida `vehstates` (saida_q2; basic) and `seats` (saida_q08; window
+  function), which she asked for. Don't swap a member's charts without asking them.
+- `q07` and `q08` (Tzu Yang) are labeled advanced in `portfolio.py`, but their techniques
+  are basic (JOINs and conditional aggregation), so the Portfolio tags them Basic SQL.
+  He still has 5 advanced queries from `m03`–`m07`.
 
 ## 8. Run and check
 
@@ -266,8 +325,9 @@ cp .env.example .env                       # MySQL login (never commit it)
 ```
 
 `check.py` confirms that:
-- the four chart registries agree
+- the chart registries agree
 - the SQL follows the rules above
+- every chart has a query type and notes, and the charts cover all six types
 - every chart builds with 4 different filter sets
 - every saved query runs, and every query and chart is credited to a real member
 - every page loads
