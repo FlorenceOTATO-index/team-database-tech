@@ -9,7 +9,7 @@ You need the `fars` database built first (see [docs/database-setup.md](../docs/d
 From the repository root:
 
 ```bash
-# 1. one-time: indexes and the saved view used by the dashboard and q21/q22
+# 1. one-time: indexes (q21, q31 and the index chart) and the saved view used by the dashboard and q22
 mysql -u root -p < sql/schema/indexes.sql
 mysql -u root -p < sql/schema/views.sql
 
@@ -52,15 +52,21 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
   figure, the exact SQL that ran, how long it took, and which saved file(s) it comes
   from. It also serves plotly.js from the installed `plotly` package, so the charts
   work without internet.
-- **SQL button on every card**: opens a side panel with four things:
-  - who wrote the query
-  - the saved `.sql` file exactly as it is in the repo (`/api/source`)
-  - the SQL as this chart ran it, with the current filters
-  - the result rows as a table
-  
-  A short note says how the chart's version differs from the saved file, for example
-  "returns raw counts; the chart computes the percentages". Those notes are `SOURCES`
-  in `charts.py`.
+- **Query type on every card**: a tag such as WINDOW FUNCTION or INDEXING, with the
+  techniques next to it (`CHART_TYPES` in `charts.py`). The strip under each page title
+  lists all six types the rubric asks for (basic SQL, subquery, CTE, window function,
+  view, indexing) and which chart shows each one; click a chart name to jump to it.
+- **SQL button on every card** (it shows the author's name): opens a side panel with:
+  - the query type and who wrote the query
+  - **our notes**: why we picked this query type, how we built it, and anything to
+    watch out for (`TALKING_POINTS` in `charts.py`; each member should check their own)
+  - two tabs: the **Query** as this chart runs it, with the current filters, and the
+    **Result** rows as a table
+  - a note on how the chart's version differs from the saved file (`SOURCES` in
+    `charts.py`) and a link to the full saved file on the Query Portfolio page
+- **Index timing (Ryan's index chart)**: `app.py` runs that chart's query under
+  `EXPLAIN ANALYZE` twice on every load, once with `IGNORE INDEX`, and the card shows
+  both times and the first step of each plan.
 - **`portfolio.py`**: the question, technique and insight shown next to each saved query.
 - **`templates/index.html`**, **`static/app.css`**, **`static/app.js`**: the front end.
   `app.js` fetches each chart, hands the figure to `Plotly.react()`, and writes the
@@ -75,27 +81,26 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
   - **Projection:** `figures.py` decodes the file and projects both the crash locations
     and the state outlines with the same Albers projection (Alaska and Hawaii as insets).
   - **Crash map:** a `go.Scattergl` of crash dots, with the borders drawn as lines.
-  - **Drinking-driver map:** one filled `go.Scatter` shape per state, colored by its share.
-  - **State filter:** both maps zoom to the selected state and outline it in white.
+  - **State filter:** the map zooms to the selected state and outlines it in white.
 - **Resizing:** each chart's container follows its card's width (a `ResizeObserver` in
-  `app.js` calls `Plotly.Plots.resize`). The maps, calendar and seat-belt grid also set
+  `app.js` calls `Plotly.Plots.resize`). The map and the pedestrian heatmap also set
   their height from the width, so they keep their shape.
 
 ## What's on each page
 
 | Page | Charts (query · member) |
 |---|---|
-| Overview | crash dot map + KPIs (`v_crash_facts` · Ryan), holiday calendar (q17 · Ryan), weekday × hour heatmap (q05 · Tzu Yang, q10 · Jue), vehicles by state (saida_q2 · Saida), deaths by month (q09 · Jue) |
-| Behavior | drinking-driver state map (q01 · Ryan), wrong-way clock (q19 · Ryan), repeat DWI (q14 · Ryan), alcohol vs drugs (q20 · Ryan), drinking + speeding after dark (q22 · Ryan), speeding by crash type (q07 · Tzu Yang) |
-| Survival | seat belts (q13 · Ryan), vehicle age (q15 · Ryan), rural vs urban time of death (q16 · Ryan), EMS response (q03 · Ryan), pedestrians by time of day (saida_q4 · Saida), vehicle types in pedestrian crashes (saida_q3 · Saida), weather (q11 · Jue), rollover (q08 · Tzu Yang) |
-| Query Portfolio | every file in `sql/queries/`, run live: question → SQL → result → insight |
+| Overview | crash dot map + KPIs (view `v_crash_facts` · Ryan · **View**), when pedestrians are killed, with live index timing (q31 · Ryan · **Indexing**), deaths by month (q09 · Jue · **Basic**), vehicles by state (saida_q2 · Saida · **Basic**) |
+| Risk | fatal crashes by hour (q05 · Tzu Yang · **Subquery**), how often vehicles roll over (q08 · Tzu Yang · **Basic**), most dangerous seat (saida_q08 · Saida · **Window function**), deadlier weather (q11 · Jue · **CTE**) |
+| Query Portfolio | every file in `sql/queries/` and `contributions/matt/sql/`, run live: question → SQL → result → insight |
 | Database | live table / PK / FK / row counts, the final EER diagram, the load pipeline |
 
-That's 20 charts, and each member has at least 2 tied to their own SQL.
+That's 8 charts plus the KPI tiles: exactly 2 per member, each tied to that member's own
+SQL, and together they show every query type the rubric lists at least once.
 
 **Controls:**
 - State, area (rural/urban) and month-range filters apply to every chart.
-- Clicking a state on the drinking-driver map or the vehicles chart filters to that state.
+- Clicking a state's bar on the vehicles chart filters to that state.
 - The map can highlight drinking-driver, after-dark or pedestrian crashes.
 - Hovering any mark shows its numbers.
 - Plotly's toolbar (top-right of each chart on hover) downloads the chart as a PNG,
