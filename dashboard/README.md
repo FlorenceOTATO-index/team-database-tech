@@ -92,7 +92,7 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
 |---|---|
 | Overview | crash dot map + KPIs (view `v_crash_facts` · Ryan · **View**), when pedestrians are killed, with live index timing (q31 · Ryan · **Indexing**), deaths by month (q09 · Jue · **Basic**), vehicles by state (saida_q2 · Saida · **Basic**) |
 | Risk | fatal crashes by hour (q05 · Tzu Yang · **Subquery**), how often vehicles roll over (q08 · Tzu Yang · **Basic**), most dangerous seat (saida_q08 · Saida · **Window function**), deadlier weather (q11 · Jue · **CTE**) |
-| Query Portfolio | every file in `sql/queries/` and `contributions/matt/sql/`, run live: question → SQL → result → insight |
+| Query Portfolio | every file in `sql/queries/`, run live: question → SQL → result → insight |
 | Database | live table / PK / FK / row counts, the final EER diagram, the load pipeline |
 
 That's 8 charts plus the KPI tiles: exactly 2 per member, each tied to that member's own

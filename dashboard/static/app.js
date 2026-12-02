@@ -444,7 +444,7 @@ function setMapLayer(traces) {
 let PORT = null;
 async function renderPortfolio() {
   $('#main').innerHTML = `<div class="page-head"><div><div class="eyebrow">03 · SQL portfolio</div><h1>Query Portfolio</h1>
-    <p>Every saved query in <code>sql/queries/</code> and <code>contributions/matt/sql/</code>, run live. Each one follows question → SQL → result → insight.</p></div></div>
+    <p>Every saved query in <code>sql/queries/</code>, run live. Each one follows question → SQL → result → insight.</p></div></div>
     <div class="member-tiles" id="member-tiles"></div><div class="portfolio"><nav class="qlist" id="qlist" aria-label="Saved queries"></nav><section class="qdetail" id="qdetail"></section></div>`;
   if (!PORT) PORT = await getJSON('/api/queries');
   const groups = PORT.members.concat(PORT.queries.some((q) => q.member === 'Unassigned') ? ['Unassigned'] : []);
