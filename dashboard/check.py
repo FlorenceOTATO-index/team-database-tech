@@ -17,7 +17,8 @@ sys.path.insert(0, str(HERE))
 import app as A  # noqa: E402
 from charts import CHART_TYPES, CHARTS, QUERY_TYPES, REQUIRED_TYPES, SOURCES, TALKING_POINTS  # noqa: E402
 from figures import BUILDERS  # noqa: E402
-from portfolio import MEMBERS, PORTFOLIO  # noqa: E402
+from query_figures import BUILDERS as PAGE_BUILDERS  # noqa: E402
+from query_pages import MEMBERS, PAGES  # noqa: E402
 
 problems = []
 
@@ -68,22 +69,31 @@ for cid, (qtype, techniques) in CHART_TYPES.items():
     if not techniques:
         fail(f"chart '{cid}': CHART_TYPES has no technique text")
 shown = {CHART_TYPES[c][0] for c in CHARTS if c != "kpis" and c in CHART_TYPES}
+shown |= {t for p in PAGES for t in p["coverage"]}
 for t in REQUIRED_TYPES:
     if t not in shown:
-        fail(f"no chart shows a '{QUERY_TYPES[t][0]}' query; every required type needs at least one chart")
+        fail(f"no Overview chart or query tab shows a '{QUERY_TYPES[t][0]}' query; every required type needs one")
 for cid, points in TALKING_POINTS.items():
     if len(points) < 2 or any(not lead or not text for lead, text in points):
         fail(f"chart '{cid}': needs at least 2 talking points, each a (lead, text) pair")
 
-# ---------------------------------------------------------------- 3. portfolio metadata
-for q in PORTFOLIO:
-    if q["member"] not in MEMBERS:
-        fail(f"portfolio: {q['file']} has member '{q['member']}', not one of {MEMBERS}")
-    if q["level"] not in ("basic", "advanced"):
-        fail(f"portfolio: {q['file']} level must be 'basic' or 'advanced'")
-    for key in ("question", "technique", "insight"):
-        if not q.get(key):
-            fail(f"portfolio: {q['file']} is missing '{key}'")
+# ---------------------------------------------------------------- 3. query tabs
+for p in PAGES:
+    if p["member"] not in MEMBERS:
+        fail(f"tab '{p['id']}': member '{p['member']}' is not one of {MEMBERS}")
+    for t in p["coverage"]:
+        if t not in QUERY_TYPES:
+            fail(f"tab '{p['id']}': coverage '{t}' is not one of {list(QUERY_TYPES)}")
+    if len(p["visuals"]) != 2:
+        fail(f"tab '{p['id']}': needs exactly 2 visualizations, has {len(p['visuals'])}")
+    for v in p["visuals"]:
+        if v["id"] not in PAGE_BUILDERS:
+            fail(f"tab '{p['id']}': visual '{v['id']}' has no builder in query_figures.BUILDERS")
+    for f, _ in p["show"] + [p["run"]]:
+        if not (A.SQL_DIR / f).exists():
+            fail(f"tab '{p['id']}': saved file sql/{f} does not exist")
+if sorted(p["member"] for p in PAGES) != sorted(MEMBERS):
+    fail(f"each member presents exactly one query: tabs are credited to {[p['member'] for p in PAGES]}")
 
 # ---------------------------------------------------------------- 4. live checks against MySQL
 A.ensure_view()
@@ -103,48 +113,40 @@ for q in filters:
             fail(f"chart '{cid}': with no filters MySQL should start from {CHARTS[cid]['index']['name']} "
                  f"(run sql/schema/indexes.sql); it started with {d['bench']['runs'][1]['step']!r}")
 
-listing = client.get("/api/queries").get_json()["queries"]
-for q in listing:
-    if q["member"] not in MEMBERS:
-        fail(f"saved query {q['file']}: credited to '{q['member']}'. Add it to portfolio.py "
-             f"or give the file an '-- Author:' line")
-    r = client.get(f"/api/queries/{q['file']}").get_json()
-    if r.get("error"):
-        fail(f"saved query {q['file']}: {r['error']}")
-    elif not r["results"]:
-        fail(f"saved query {q['file']}: returned no result set")
+for p in PAGES:
+    r = client.get(f"/api/page/{p['id']}")
+    d = r.get_json()
+    if r.status_code != 200:
+        fail(f"tab '{p['id']}': {d.get('error', r.status_code)}")
+        continue
+    if not any(t["rows"] for t in d["tables"]):
+        fail(f"tab '{p['id']}': the query returned no rows")
+    if not d["headline"] or not d["why"]:
+        fail(f"tab '{p['id']}': insight is empty")
+    if len(d["visuals"]) != 2 or not all(v["figure"]["data"] for v in d["visuals"]):
+        fail(f"tab '{p['id']}': both visualizations need a figure with data")
 
 for page in ("/", "/vendor/plotly.min.js", "/api/meta", "/api/schema", "/eer.png"):
     if client.get(page).status_code != 200:
         fail(f"{page} did not return 200")
 
 # ---------------------------------------------------------------- 5. rubric minimums (report)
-print("\nCharts per member (team rule: exactly 2 each, one author per chart; rubric: 8+ in total):")
-for cid, s in CHARTS.items():
-    if cid != "kpis" and "&" in s["member"]:
-        fail(f"chart '{cid}' is credited to '{s['member']}': each chart has exactly one member")
-for m in MEMBERS:
-    n = sum(1 for cid, s in CHARTS.items() if cid != "kpis" and m in re.split(r"\s*&\s*", s["member"]))
-    print(f"  {m:9} {n}")
-    if n != 2:
-        fail(f"{m} has {n} charts; the team agreed on exactly 2 per member")
-if len(CHARTS) - 1 < 8:
-    fail(f"only {len(CHARTS) - 1} charts; the rubric needs at least 8")
-print("Query types on the charts (rubric: show a variety; all six required):")
+print("\nQuery tabs (team rule: one presented query per member, 2 visualizations each; rubric: 8+ in total):")
+for p in PAGES:
+    print(f"  {p['code']:4} {p['member']:9} {', '.join(QUERY_TYPES[t][0] for t in p['coverage']):28} "
+          f"{len(p['visuals'])} charts")
+n_vis = sum(len(p["visuals"]) for p in PAGES)
+if n_vis < 8:
+    fail(f"only {n_vis} visualizations on the query tabs; the rubric needs at least 8")
+print("Query types shown (rubric: show a variety; all six required):")
 for t in REQUIRED_TYPES:
-    cids = [c for c in CHARTS if c != "kpis" and CHART_TYPES[c][0] == t]
-    print(f"  {QUERY_TYPES[t][0]:16} {', '.join(cids) or '-- missing --'}")
-print("Saved queries per member (rubric: 7 = at least 2 basic + 5 advanced):")
-for m in MEMBERS:
-    mine = [q for q in listing if q["member"] == m]
-    b = sum(q["level"] == "basic" for q in mine)
-    a = sum(q["level"] == "advanced" for q in mine)
-    flag = "" if b >= 2 and a >= 5 else "   <- short of the rubric (tell the team; not a code error)"
-    print(f"  {m:9} {len(mine):2} ({b} basic, {a} advanced){flag}")
+    where = [f"{p['code']} tab" for p in PAGES if t in p["coverage"]]
+    where += [c for c in CHARTS if c != "kpis" and CHART_TYPES[c][0] == t]
+    print(f"  {QUERY_TYPES[t][0]:16} {', '.join(where) or '-- missing --'}")
 
 print()
 if problems:
     print(f"{len(problems)} problem(s) found.")
     sys.exit(1)
-print(f"All checks passed: {len(CHARTS)} chart queries x {len(filters)} filter sets, "
-      f"{len(listing)} saved queries, all pages.")
+print(f"All checks passed: {len(CHARTS)} Overview queries x {len(filters)} filter sets, "
+      f"{len(PAGES)} query tabs with {n_vis} charts, all pages.")
