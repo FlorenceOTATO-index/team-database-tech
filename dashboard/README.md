@@ -120,5 +120,6 @@ SQL, and together they show every query type the rubric lists at least once.
 
 - The monthly chart sums `FATALS` from `accident` directly. `09_monthly_stats.sql`
   sums it after joining to `person`, which counts each crash's deaths once per person.
-- Charts that compare states (the state map, vehicles by state) ignore the state filter and
-  highlight the selected state instead.
+- The vehicles-by-state chart compares states, so it ignores the state filter and
+  highlights the selected state instead. The crash map does use the state filter: it
+  shows only that state's crashes and zooms to it.

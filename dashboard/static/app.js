@@ -501,7 +501,7 @@ async function renderDatabase() {
           <dt>Source</dt><dd>NHTSA Fatality Analysis Reporting System, 2024 national + auxiliary files</dd>
           <dt>Coverage</dt><dd>Every crash on a U.S. public road (50 states + DC) with a death within 30 days</dd>
           <dt>Raw data</dt><dd id="raw-recap">…</dd>
-          <dt>Since the midpoint</dt><dd>2 indexes (indexes.sql), 1 view (v_crash_facts), new queries q13–q22, this dashboard</dd>
+          <dt>Since the midpoint</dt><dd>3 indexes (indexes.sql), 1 view (v_crash_facts), the saved query portfolio, this dashboard</dd>
         </dl>
         <p class="step-label" style="margin-top:22px">Load pipeline</p>
         <ol class="pipeline">
