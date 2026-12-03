@@ -53,8 +53,8 @@ SELECT
   lbl.label                    AS area,
   COUNT(*)                     AS crashes_with_valid_times,
   ROUND(AVG(r.minutes), 1)     AS avg_response_min,
-  AVG(CASE WHEN r.rn IN (FLOOR((r.n + 1) / 2), CEIL((r.n + 1) / 2))
-           THEN r.minutes END) AS median_response_min,
+  ROUND(AVG(CASE WHEN r.rn IN (FLOOR((r.n + 1) / 2), CEIL((r.n + 1) / 2))
+                 THEN r.minutes END), 1) AS median_response_min,
   MAX(r.minutes)               AS max_response_min
 FROM ranked r
 JOIN code_labels lbl
