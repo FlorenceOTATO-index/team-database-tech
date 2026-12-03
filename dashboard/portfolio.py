@@ -65,8 +65,9 @@ PORTFOLIO = [
                 "idx_vehicle_prev_dwi cuts q14’s scan from 56,011 rows to 1,381."},
     {"file": "q22_drinking_speeding_after_dark.sql", "member": "Ryan", "level": "advanced",
      "question": "How often do drinking and speeding show up together, and is it more common after dark?",
-     "technique": "Saved VIEW · GROUP BY … WITH ROLLUP · GROUPING() · window over groups",
-     "insight": "After dark, drinking and speeding together appear in 14.1% of fatal crashes, more than double the 6.0% in daylight."},
+     "technique": "Saved VIEW (v_crash_facts) · CASE · GROUP BY · conditional aggregation",
+     "insight": "Speeding is about as common after dark as in daylight (28.8% vs 27.4%), but drinking more than doubles "
+                "(33.5% vs 15.3%), so both together appear in 14.1% of dark crashes vs 6.0% in daylight."},
     {"file": "q31_pedestrian_deaths_index.sql", "member": "Ryan", "level": "advanced",
      "question": "When in the week are pedestrians killed, and how much less work does an index on (PER_TYP, INJ_SEV) save?",
      "technique": "Composite covering index · EXPLAIN ANALYZE · IGNORE INDEX before/after · 3-table JOIN",
