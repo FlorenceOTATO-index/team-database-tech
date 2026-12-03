@@ -255,15 +255,6 @@ pre.explain { margin: 0; padding: 14px 16px; font: 12px/1.6 var(--mono); color: 
 .qtype.missing { border-color: var(--critical); color: var(--critical); background: transparent; }
 .qtech { font: 500 12px var(--mono); color: var(--muted); }
 
-/* ---- coverage strip under the page title */
-.coverage { margin: 0 0 24px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
-.cov-title { font: 500 12px var(--mono); color: var(--muted); margin-bottom: 10px; }
-.cov-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px 16px; }
-.cov-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.cov-item a { font-size: 13px; color: var(--ink-2); text-decoration: none; border-bottom: 1px dotted var(--line-2); }
-.cov-item a:hover { color: var(--ink); border-bottom-color: var(--amber); }
-.cov-none { font-size: 13px; color: var(--critical); }
-
 /* ---- talking points in the SQL panel */
 .talk { padding: 14px 18px 6px; border-radius: 14px; background: rgba(233, 162, 59, .07); border: 1px solid rgba(233, 162, 59, .25); }
 .talk ul { margin: 10px 0 0; padding-left: 18px; }

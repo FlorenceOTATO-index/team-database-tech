@@ -213,7 +213,7 @@ async function loadChart(def, gen) {
 function renderChartPage(page) {
   const meta = PAGES[page];
   const defs = CHARTS[page];
-  let html = `<div class="page-head"><div><div class="eyebrow">${esc(meta.eyebrow)}</div><h1>${esc(meta.title)}</h1><p>${esc(meta.lede)}</p></div></div>` + coverageStrip();
+  let html = `<div class="page-head"><div><div class="eyebrow">${esc(meta.eyebrow)}</div><h1>${esc(meta.title)}</h1><p>${esc(meta.lede)}</p></div></div>`;
   if (page === 'overview') {
     const [mapDef, ...rest] = defs;
     html += `<div class="hero">${cardShell(mapDef)}<div class="kpis" id="kpis" aria-live="polite">${'<div class="kpi"><div class="label">&nbsp;</div><div class="value">–</div></div>'.repeat(4)}</div></div>`;
@@ -225,24 +225,8 @@ function renderChartPage(page) {
   refreshCharts();
 }
 
-// Where each required query type is shown (the rubric grades the variety of the
-// queries we present): Overview charts by their tag, query tabs by their coverage.
-const REQUIRED_TYPES = ['basic', 'subquery', 'cte', 'window', 'view', 'index'];
 const pageOf = (cid) => Object.keys(CHARTS).find((p) => CHARTS[p].some((c) => c.id === cid));
 const QPAGES = () => META.pages || [];
-function coverageStrip() {
-  if (!META.chart_types) return '';
-  const items = REQUIRED_TYPES.map((k) => {
-    const tabs = QPAGES().filter((p) => p.coverage.includes(k))
-      .map((p) => `<a href="#${p.id}">${esc(p.code)} · ${esc(p.tab)} tab</a>`);
-    const charts = ALL_CHARTS.filter((c) => META.chart_types[c.id] === k)
-      .map((c) => `<a href="#${pageOf(c.id)}/${c.id}" data-goto="${c.id}">${esc(c.title)}</a>`);
-    const links = tabs.concat(charts);
-    return `<div class="cov-item"><span class="qtype ${links.length ? '' : 'missing'}">${esc(typeLabel(k))}</span>
-      ${links.join('') || '<span class="cov-none">not shown yet</span>'}</div>`;
-  }).join('');
-  return `<nav class="coverage" aria-label="Query types shown on the dashboard"><div class="cov-title">SQL coverage · every query type, at least once</div><div class="cov-items">${items}</div></nav>`;
-}
 
 const KPI_DEF = { id: 'kpis', title: 'Headline numbers' };
 async function loadKpis(gen) {
@@ -438,7 +422,6 @@ async function renderQueryPage(p) {
       <h1>${esc(p.question)}</h1>
       <div class="cov-tags" id="cov-tags"><span class="cov-label">SQL coverage</span>${p.coverage.map((k) => `<span class="qtype lg">${esc(typeLabel(k))}</span>`).join('')}</div>
     </div></div>
-    ${coverageStrip()}
     <div class="grid" id="qpage"><div class="card span-6" style="min-height:200px"><div class="spinner"></div></div></div>`;
   let d;
   try {

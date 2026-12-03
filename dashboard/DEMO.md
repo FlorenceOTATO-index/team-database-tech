@@ -13,7 +13,7 @@ before the presentation.
 | **Useful controls** (filters / parameters) | State, Rural/Urban and month-range filters re-run every chart. Click a state to filter. Map layer tabs. Hover tooltips |
 | **Smooth, professional demo** | Pages load in about 0.5–1.5 s. Use this script and the setup checklist below |
 | Visuals **clearly tied to SQL outputs** | The **SQL** button on every chart: query type, who wrote it, our notes, the query as run with the filters, and the result rows |
-| SQL slide: presented queries **cover ≥ 4 categories** | Each query tab is labeled with its SQL coverage (Indexing, Subquery, CTE + Window function, View); the strip under every page title shows all six types, each linked to where it is shown |
+| SQL slide: presented queries **cover ≥ 4 categories** | Each query tab is labeled with its SQL coverage (Indexing, Subquery, CTE + Window function, View). Overview chart cards carry their own type tag (Basic SQL, View, Indexing) |
 
 ## Setup checklist (10 minutes before presenting)
 
@@ -36,7 +36,7 @@ before the presentation.
 | 1 | 0:00 | **Overview.** Point at the green dot, then the KPI tiles. | "Everything on screen is a live query against our 53-table MySQL database." |
 | 2 | 0:15 | **Map tabs:** All crashes → Drinking driver (blue) → Pedestrian or cyclist (pink) | "One dot per crash. Drinking crashes spread into rural areas; pedestrian deaths pack into cities." |
 | 3 | 0:40 | **Filters:** State = Texas (the map zooms in), then Area = Rural, then Jun–Aug | "Every chart re-runs its SQL with these as parameters, in about half a second." |
-| 4 | 1:05 | Point at the **query-type strip** under the title, then click **SQL · Jue** on *Deaths by month*. Show our notes, then the **Query** and **Result** tabs | "Every chart is tagged with its query type, and together they cover all six. Each panel has our notes on why we wrote it that way, the exact SQL with today's filters, and the rows it returned." |
+| 4 | 1:05 | Point at the query-type tag on a chart card, then click **SQL · Jue** on *Deaths by month*. Show our notes, then the **Query** and **Result** tabs | "Every chart is tagged with its query type. Each panel has our notes on why we wrote it that way, the exact SQL with today's filters, and the rows it returned." |
 | 5 | 1:30 | **Reset.** Scroll to *When are pedestrians killed?* and point at the two timing bars | "MySQL runs this query twice right now, with and without our index: about 5× faster with it." |
 | 5b | 1:45 | Click a state's bar on *Most vehicles in fatal crashes* | "Clicking a state filters the whole dashboard." |
 | 6 | 1:55 | **The four query tabs**, in order (see the table below). On each: read the domain question, point at the SQL and the coverage tag, then the live result | "Question, SQL, result: this is the query exactly as saved, run live." |
