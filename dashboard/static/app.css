@@ -222,26 +222,7 @@ svg text { font-family: var(--font); }
 .unit .sub { font-size: 13px; color: var(--ink-2); text-align: center; }
 .scroll-x { overflow-x: auto; }
 
-/* ---------------------------------------------------------------- portfolio */
-.member-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
-.member-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-.member-tile .name { font: 600 17px var(--display); }
-.member-tile .counts { margin-top: 6px; color: var(--ink-2); font-size: 13px; }
-.member-tile .counts b { color: var(--ink); font: 700 22px var(--display); margin-right: 4px; }
-.portfolio { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 1000px) { .portfolio { grid-template-columns: minmax(0, 1fr); } }
-.qlist { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; max-height: calc(100vh - 220px); overflow: auto; position: sticky; top: 100px; }
-.qgroup { margin: 8px 6px 4px; font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.qitem { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; width: 100%; text-align: left; padding: 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); cursor: pointer; }
-.qitem:hover { background: var(--surface-2); color: var(--ink); }
-.qitem[aria-current="true"] { background: var(--surface-3); color: var(--ink); }
-.qid { font: 600 12px var(--mono); color: var(--amber); padding-top: 2px; }
-.qq { font-size: 13px; line-height: 1.4; }
-.lvl { display: inline-block; margin-top: 4px; font: 500 10.5px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-.lvl.adv { color: #7fb0f0; }
-.qdetail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.qdetail h2 { margin: 6px 0 0; font: 600 24px/1.25 var(--display); }
-.qmeta { display: flex; flex-wrap: wrap; gap: 8px; }
+/* ---------------------------------------------------------------- results + insight (query tabs, SQL panel) */
 .insight-box { padding: 16px 18px; border-radius: 14px; background: rgba(233, 162, 59, .08); border: 1px solid rgba(233, 162, 59, .25); color: var(--ink); font-size: 15px; }
 .insight-box .eyebrow { margin-bottom: 8px; }
 .result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -300,3 +281,23 @@ pre.explain { margin: 0; padding: 14px 16px; font: 12px/1.6 var(--mono); color: 
 .race-row.on .race-track i { background: var(--amber); }
 .race-ms { grid-area: ms; font: 600 13px var(--mono); color: var(--ink); text-align: right; }
 .race-step { grid-area: step; font: 500 11.5px var(--mono); color: var(--muted); }
+
+/* ---- query tabs: question -> SQL -> result -> insight -> two charts */
+.tabs a .tab-code { font: 600 11px var(--mono); color: var(--amber); margin-right: 7px; letter-spacing: .04em; }
+.qhead { margin-bottom: 18px; }
+.qhead h1 { max-width: 30ch; }
+.qhead .step-label { margin: 0 0 6px; }
+.cov-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 16px; }
+.cov-label { font: 600 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.qtype.lg { height: 30px; padding: 0 13px; font-size: 13px; border-width: 1.5px; }
+.qsrc { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+.qsrc code { font-family: var(--mono); }
+pre.sql.qsql { max-height: 520px; margin-top: 8px; font-size: 13px; }
+.live { margin-left: 8px; color: var(--good); letter-spacing: .04em; text-transform: none; font-weight: 500; }
+.table-title { margin: 0 0 8px; font: 600 13px var(--display); color: var(--ink); }
+.result-table th.num { text-align: right; }
+.insight-box .headline { margin: 0 0 8px; font: 600 19px/1.4 var(--display); color: var(--ink); }
+.insight-box .headline b { color: var(--amber-hi); }
+.insight-box p { margin: 0; max-width: 110ch; line-height: 1.6; color: var(--ink-2); }
+.insight-box p b { color: var(--ink); }
+.grid > .section-title { margin: 16px 0 -4px; }

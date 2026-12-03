@@ -16,11 +16,11 @@ When a contribution is merged:
 
 1. add or update the member's row;
 2. link to the actual files that demonstrate the work;
-3. use the exact member name used in `dashboard/portfolio.py`;
+3. use the exact member name used in `dashboard/query_pages.py` (`MEMBERS`);
 4. record the branch or pull request in the commit history rather than
    replacing evidence links with placeholders;
 5. keep the team table in the root `README.md` synchronized.
 
 Do not use this file to assign credit retroactively without checking the SQL
-headers, `portfolio.py`, and Git history.
+headers, `dashboard/query_pages.py`, and Git history.
 
