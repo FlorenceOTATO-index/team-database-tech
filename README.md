@@ -15,7 +15,7 @@ with SQL, and presents selected results in a live Flask/Plotly dashboard.
 - Analysis core: 31 relations described in `docs/schema/core-schema.md`; two
   of those (`calendar` and `crash_unit`) are derived in MySQL rather than
   copied as CSVs.
-- Dashboard: live SQL charts, query portfolio, and database/schema pages.
+- Dashboard: live Overview charts, one tab per presented query (question → SQL → result → insight → two charts), and a database/schema page.
 
 ## Team
 
@@ -57,7 +57,7 @@ team-database-tech/
 | Schema or normalization | `sql/schema/` and the relevant `docs/` file |
 | Database load change | `sql/load/` |
 | Analytical question | `sql/queries/<name>.sql` |
-| Dashboard chart | `dashboard/charts.py`, `figures.py`, `static/app.js`, and `portfolio.py` as required by [`dashboard/AGENTS.md`](dashboard/AGENTS.md) |
+| Dashboard chart | Overview: `dashboard/charts.py`, `figures.py`, `static/app.js`; query tabs: `query_pages.py`, `query_figures.py` (see [`dashboard/AGENTS.md`](dashboard/AGENTS.md)) |
 | Exploration | `notebooks/<number>_<initials>_<topic>.ipynb` |
 | Report or presentation | `reports/` |
 
@@ -112,8 +112,9 @@ Open <http://127.0.0.1:8050>. Set another port with, for example,
 `DASHBOARD_PORT=5050 python dashboard/app.py`.
 
 The dashboard runs chart SQL live against `fars`, applies filter values as
-parameters, shows the exact SQL and result rows, and exposes the saved query
-portfolio and live database metadata. Read [`dashboard/README.md`](dashboard/README.md)
+parameters, shows the exact SQL and result rows, gives each presented query its
+own tab (question → SQL → result → insight → two charts), and shows live database
+metadata. Read [`dashboard/README.md`](dashboard/README.md)
 for the architecture and [`dashboard/DEMO.md`](dashboard/DEMO.md) for the
 presentation script. Before changing dashboard code, read
 [`dashboard/AGENTS.md`](dashboard/AGENTS.md).

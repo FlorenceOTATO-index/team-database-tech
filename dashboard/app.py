@@ -25,7 +25,8 @@ from flask import Flask, abort, jsonify, render_template, request, send_file
 import plotly
 from charts import CHART_TYPES, CHARTS, QUERY_TYPES, SOURCES, TALKING_POINTS
 from figures import build as build_figure
-from portfolio import AUTHOR_ALIASES, MEMBERS, PORTFOLIO
+from query_figures import BUILDERS as PAGE_BUILDERS
+from query_pages import DAYS, PAGES
 
 ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = ROOT / "sql"
@@ -33,7 +34,9 @@ QUERY_DIR = SQL_DIR / "queries"
 # Saved queries a member keeps in their own folder (contributions/<name>/sql/), if any.
 # They are listed, run and shown exactly like the files in sql/queries/.
 CONTRIB_DIRS = sorted((ROOT / "contributions").glob("*/sql"))
-AUTHORS = {q["file"]: q["member"] for q in PORTFOLIO}
+# who wrote each saved file shown in a chart's SQL panel
+AUTHORS = {Path(f).name: CHARTS[cid]["member"] for cid, (files, _) in SOURCES.items() for f in files}
+AUTHORS.update({Path(p["run"][0]).name: p["member"] for p in PAGES})
 AUTHORS.update({"views.sql": "Ryan", "indexes.sql": "Ryan"})
 VIEWS_SQL = ROOT / "sql" / "schema" / "views.sql"
 INDEXES_SQL = ROOT / "sql" / "schema" / "indexes.sql"
@@ -132,19 +135,6 @@ def ensure_view():
                         print(f"warning: view in {path.name} not created: {exc}")
 
 
-def header_info(text, filename):
-    """Author / level / question from a query file's header comment (fallback for files
-    not listed in portfolio.py)."""
-    author = re.search(r"(?im)^\s*(?:--|#)\s*Author:\s*(.+?)\s*$", text)
-    member = AUTHOR_ALIASES.get(author.group(1).lower(), author.group(1)) if author else None
-    if not member:
-        prefix = filename.split("_")[0].lower()
-        member = AUTHOR_ALIASES.get(prefix, "Unassigned")
-    q = re.search(r"(?is)(?:--|#)\s*Q\d+\s*\(([^)]*)\)\s*:\s*(.+?)(?:\n\s*(?:--|#)\s*(?:Author|Technique)\b|\n\s*(?:--|#)\s*$)", text)
-    level = ("advanced" if q and "adv" in q.group(1).lower() else "basic") if q else ""
-    question = re.sub(r"\s*\n\s*(?:--|#)\s*", " ", q.group(2)).strip() if q else filename
-    return member, level, question
-
 
 # ---------------------------------------------------------------- index timing
 # One table access in an EXPLAIN ANALYZE plan, e.g.
@@ -172,23 +162,6 @@ def index_race(spec, sql, params):
         runs.append({"label": label, "ms": round(total, 1), "step": text.strip(),
                      "rows": int(float(step.group(2))) if step else None, "uses_index": idx["name"] in plan})
     return {"index": idx["name"], "table": idx["table"], "runs": runs}
-
-
-# ---------------------------------------------------------------- query types
-TYPE_PATTERNS = [
-    ("index", r"(?i)\bindex|explain"),
-    ("view", r"\bVIEW\b|(?i:\bviews?\b)|\bv_\w+"),
-    ("window", r"(?i)\bover\b|window|rank|\blag\b|\blead\b|row_number|ntile"),
-    ("cte", r"\bCTEs?\b"),
-    ("subquery", r"(?i)subquer|exists|derived table"),
-    ("other", r"(?i)rollup|intersect|except|union"),
-]
-
-
-def query_types(technique, level):
-    """The query types a saved query shows, from its technique line (Portfolio tags)."""
-    found = [k for k, pat in TYPE_PATTERNS if re.search(pat, technique or "")]
-    return found or ["basic"]
 
 
 # ---------------------------------------------------------------- filters
@@ -247,7 +220,9 @@ def meta():
     return jsonify(states=[{"code": r[0], "name": r[1], "crashes": r[2]} for r in rows],
                    database=os.getenv("MYSQL_DB", "fars"), version=version,
                    query_types={k: {"label": v[0], "means": v[1]} for k, v in QUERY_TYPES.items()},
-                   chart_types={cid: t[0] for cid, t in CHART_TYPES.items()})
+                   chart_types={cid: t[0] for cid, t in CHART_TYPES.items()},
+                   pages=[{"id": p["id"], "tab": p["tab"], "code": p["code"], "member": p["member"],
+                           "coverage": p["coverage"], "question": p["question"]} for p in PAGES])
 
 
 @app.route("/api/chart/<cid>")
@@ -287,15 +262,6 @@ def plotly_js():
                      mimetype="application/javascript", max_age=86400)
 
 
-def saved_queries():
-    """{file name: path} for every saved query: sql/queries/ first, then members' own folders."""
-    files = {}
-    for folder in [QUERY_DIR, *CONTRIB_DIRS]:
-        for p in sorted(folder.glob("*.sql")):
-            files.setdefault(p.name, p)
-    return files
-
-
 @app.route("/api/source")
 def source():
     """The saved .sql file behind a chart, exactly as it is in the repo."""
@@ -306,50 +272,70 @@ def source():
     return jsonify(path=str(path.relative_to(ROOT)), author=AUTHORS.get(path.name, ""), text=path.read_text())
 
 
-@app.route("/api/queries")
-def queries():
-    on_disk = saved_queries()
-    items = [dict(q, exists=q["file"] in on_disk) for q in PORTFOLIO]
-    known = {q["file"] for q in PORTFOLIO}
-    items = [q for q in items if q["exists"]]           # only queries actually in the repo
-    for f in sorted(set(on_disk) - known):              # saved queries not described in portfolio.py yet
-        member, level, question = header_info(on_disk[f].read_text(), f)
-        items.append({"file": f, "member": member, "level": level, "question": question,
-                      "technique": "", "insight": "", "exists": True})
-    for q in items:
-        q["path"] = str(on_disk[q["file"]].relative_to(ROOT))
-        if not q["technique"]:
-            t = re.search(r"(?ims)^\s*--\s*Technique:\s*(.+?)(?:\n\s*--\s*\n|\n\s*--\s*[A-Z][a-z]+:|\n[^-])",
-                          on_disk[q["file"]].read_text())
-            q["technique"] = re.sub(r"\s*\n\s*--\s*", " ", t.group(1)).strip() if t else ""
-        q["types"] = query_types(q["technique"], q["level"])
-    return jsonify(members=MEMBERS, queries=items,
-                   query_types={k: v[0] for k, v in QUERY_TYPES.items()})
+
+# ---------------------------------------------------------------- query tabs
+def statement(path, which):
+    """One statement of a saved file: `which` is its position, or a regex it must match.
+    Inline -- comments are dropped so the SQL on the tab reads like the slide."""
+    stmts = split_statements((SQL_DIR / path).read_text())
+    if isinstance(which, int):
+        stmt = stmts[which]
+    else:
+        stmt = next(s for s in stmts if re.search(which, s))
+    return "\n".join(re.sub(r"\s+--.*$", "", ln).rstrip() for ln in stmt.splitlines()).strip()
 
 
-@app.route("/api/queries/<name>")
-def query_run(name):
-    path = saved_queries().get(name)
-    if path is None:
+def cte_cells_sql(sql, name):
+    """The query's first CTE on its own: everything before the next CTE, then SELECT * from it."""
+    head = re.split(r"\)\s*,\s*\n\s*\w+\s+AS\s*\(", sql, maxsplit=1)[0]
+    return head + f")\nSELECT * FROM {name} ORDER BY 1, 2"
+
+
+@app.route("/api/page/<pid>")
+def query_page(pid):
+    """One query tab: the saved SQL, its live result, the insight and two figures."""
+    page = next((p for p in PAGES if p["id"] == pid), None)
+    if page is None:
         abort(404)
-    text = path.read_text()
-    results = []
+    path, which = page["run"]
+    sql = statement(path, which)
+    shown = ";\n\n".join(statement(f, w) for f, w in page["show"]) + ";"
     try:
-        with connect() as conn, conn.cursor() as cur:
-            for stmt in split_statements(text):
-                try:
-                    cols, rows, ms = run(stmt, cursor=cur)
-                except pymysql.MySQLError as exc:
-                    # re-running a file that creates an index: the index is already there, keep going
-                    if exc.args and exc.args[0] == 1061 and re.match(r"(?i)^create\s+index", stmt):
-                        continue
-                    raise
-                if cols:
-                    results.append({"columns": cols, "rows": rows[:200],
-                                    "total_rows": len(rows), "ms": ms})
+        for f, w in page["show"]:          # a view the query reads is created first (CREATE OR REPLACE)
+            st = statement(f, w)
+            if re.match(r"(?is)^create\s+or\s+replace\s+view\b", st):
+                run(st)
+        cols, rows, ms = run(sql)
+        res = {"columns": cols, "rows": rows}
+        if page.get("index"):
+            res["bench"] = index_race(page, sql, None)
+        if page.get("cte_cells"):
+            res["cells"] = run(cte_cells_sql(sql, page["cte_cells"]))[1]
     except pymysql.MySQLError as exc:
-        return jsonify(file=name, source=text, results=results, error=str(exc))
-    return jsonify(file=name, source=text, results=results)
+        return jsonify(error=str(exc), sql=shown), 500
+
+    tables = [{"title": "", "columns": cols, "rows": rows, "note": f"{len(rows):,} rows · {ms} ms"}]
+    if page.get("index"):
+        b = res["bench"]
+        tables = [
+            {"title": "EXPLAIN ANALYZE · how MySQL reads person",
+             "columns": ["Person access", "Rows read", "Total ms"],
+             "rows": [[r["step"].split(" on ")[0], r["rows"], f"{r['ms']:.1f}"] for r in b["runs"]],
+             "note": "Same query run twice under EXPLAIN ANALYZE, once with IGNORE INDEX. Times vary run to run."},
+            {"title": "Largest weekday / hour cells",
+             "columns": ["Weekday", "Hour", "Pedestrian deaths"],
+             "rows": [[DAYS[r[0] - 1], f"{r[1]:02d}:00", r[2]] for r in sorted(rows, key=lambda r: -r[2])[:3]],
+             "note": f"3 largest of {len(rows)} rows · {ms} ms"},
+        ]
+    head, why = page["insight"](res)
+    visuals = []
+    for v in page["visuals"]:
+        fig = PAGE_BUILDERS[v["id"]](res)
+        visuals.append(dict(v, figure=json.loads(fig.to_json())))
+    return jsonify(id=pid, code=page["code"], member=page["member"], file=Path(path).name, path="sql/" + path,
+                   coverage=[{"key": k, "label": QUERY_TYPES[k][0], "means": QUERY_TYPES[k][1]} for k in page["coverage"]],
+                   techniques=page["techniques"], question=page["question"], sql=shown,
+                   tables=tables, headline=head, why=why, visuals=visuals, ms=ms)
 
 
 _schema_cache = {}

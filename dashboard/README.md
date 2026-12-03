@@ -63,9 +63,8 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
   from. It also serves plotly.js from the installed `plotly` package, so the charts
   work without internet.
 - **Query type on every card**: a tag such as WINDOW FUNCTION or INDEXING, with the
-  techniques next to it (`CHART_TYPES` in `charts.py`). The strip under each page title
-  lists all six types the rubric asks for (basic SQL, subquery, CTE, window function,
-  view, indexing) and which chart shows each one; click a chart name to jump to it.
+  techniques next to it (`CHART_TYPES` in `charts.py`). Each query tab shows its SQL
+  coverage label under the question.
 - **SQL button on every card** (it shows the author's name): opens a side panel with:
   - the query type and who wrote the query
   - **our notes**: why we picked this query type, how we built it, and anything to
@@ -73,15 +72,20 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
   - two tabs: the **Query** as this chart runs it, with the current filters, and the
     **Result** rows as a table
   - a note on how the chart's version differs from the saved file (`SOURCES` in
-    `charts.py`) and a link to the full saved file on the Query Portfolio page
+    `charts.py`) and the path of the full saved file
 - **Index timing (Ryan's index chart)**: `app.py` runs that chart's query under
   `EXPLAIN ANALYZE` twice on every load, once with `IGNORE INDEX`, and the card shows
   both times and the first step of each plan.
-- **`portfolio.py`**: the question, technique and insight shown next to each saved query.
+- **Query tabs (`query_pages.py`, `query_figures.py`)**: one tab per presented query, one
+  per member. Each tab runs the saved file exactly as saved (the filters don't apply) through
+  `/api/page/<id>` and shows domain question → SQL → result → insight (why it matters) →
+  two Plotly charts. `query_pages.py` holds the question, coverage tags, which statements of
+  the file to show and run, and the insight text (computed from the live rows);
+  `query_figures.py` draws the two charts.
 - **`templates/index.html`**, **`static/app.css`**, **`static/app.js`**: the front end.
   `app.js` fetches each chart, hands the figure to `Plotly.react()`, and writes the
   one-line insight from the same rows. It also handles the filters, the SQL panel and
-  the Portfolio and Database pages. The only things it loads from the internet are the
+  the query tabs and the Database page. The only things it loads from the internet are the
   Google Fonts; without a connection it falls back to system fonts.
 - **Maps and state outlines:** Plotly's built-in U.S. maps download their state shapes
   from the internet, so this app ships its own copy instead:
@@ -101,12 +105,15 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
 | Page | Charts (query · member) |
 |---|---|
 | Overview | crash dot map + KPIs (view `v_crash_facts` · Ryan · **View**), when pedestrians are killed, with live index timing (q31 · Ryan · **Indexing**), deaths by month (q09 · Jue · **Basic**), vehicles by state (saida_q2 · Saida · **Basic**) |
-| Risk | fatal crashes by hour (q05 · Tzu Yang · **Subquery**), how often vehicles roll over (q08 · Tzu Yang · **Basic**), most dangerous seat (saida_q08 · Saida · **Window function**), deadlier weather (q11 · Jue · **CTE**) |
-| Query Portfolio | every file in `sql/queries/`, run live: question → SQL → result → insight |
+| Q31 · Indexing | Ryan's q31: rows read and query time with and without `idx_person_type_severity` (live `EXPLAIN ANALYZE`), pedestrian deaths by hour of day |
+| M08 · Subquery | Tzu Yang's m08: deaths per fatal crash (grouped bars) and fatal-crash counts (stacked bars) by area and speeding status |
+| Q13 · CTE + Window | Jue's q13: pedestrian deaths by weekday and hour (heatmap of the `ped_hour` CTE, rank-1 hours outlined), deadliest hour per day |
+| Q12 · View | Saida's q12: occupants by age group, death rate by age group (both from the view `v_occupant`) |
 | Database | live table / PK / FK / row counts, the final EER diagram, the load pipeline |
 
-That's 8 charts plus the KPI tiles: exactly 2 per member, each tied to that member's own
-SQL, and together they show every query type the rubric lists at least once.
+The four query tabs hold the 8 presented charts: exactly 2 per member, each drawn from
+that member's own query. With the Overview charts (basic SQL, the view and the index) they
+show every query type the rubric lists at least once (`check.py` verifies this).
 
 **Controls:**
 - State, area (rural/urban) and month-range filters apply to every chart.

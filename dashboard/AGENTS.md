@@ -64,22 +64,25 @@ app.js  Plotly.react(figure) · type tag · insight sentence from the rows ·
 |---|---|---|
 | `charts.py` | `CHARTS`: SQL per chart. `SOURCES`: saved file(s) + a note per chart. `CHART_TYPES`: the query type each chart demonstrates. `TALKING_POINTS`: the team's notes on it (why this type, how we built it) | add a chart |
 | `figures.py` | one `fig_<id>()` per chart + the `BUILDERS` registry + shared `layout()` and colors | add a chart |
-| `portfolio.py` | `PORTFOLIO`: question / technique / insight per saved query; `MEMBERS`; `AUTHOR_ALIASES` | add a saved query |
-| `static/app.js` | `CHARTS` per page (title, grid span, insight), filters, SQL panel, Portfolio and Database pages | add a chart |
+| `query_pages.py` | `PAGES`: the four query tabs (question, coverage tags, which statements of the saved file to show and run, the two charts, the insight function); `MEMBERS` | change a query tab |
+| `query_figures.py` | one builder per query-tab chart + `BUILDERS` | change a query-tab chart |
+| `static/app.js` | `CHARTS` for Overview (title, grid span, insight), filters, SQL panel, the query tabs and the Database page | add an Overview chart |
 | `app.py` | Flask routes, filter clause, statement splitter, view setup | almost never |
 | `static/app.css`, `templates/index.html` | the design | don't |
 | `check.py` | the self-check | run it |
 
-Pages: **Overview** (the first chart must stay `map`; it's the hero), **Risk**,
-**Query Portfolio** (runs every file in `sql/queries/` live, plus any
-`contributions/*/sql/` folder if one comes back), and **Database** (live schema, keys and
-row counts).
+Pages: **Overview** (the first chart must stay `map`; it's the hero; the filters apply
+here), then one tab per presented query: **Q31 · Indexing** (Ryan), **M08 · Subquery**
+(Tzu Yang), **Q13 · CTE + Window** (Jue), **Q12 · View** (Saida), and **Database** (live
+schema, keys and row counts). Each query tab shows domain question → SQL → result →
+insight (why it matters) → two charts, and runs the saved file exactly as saved (no
+filters). The Risk and Query Portfolio pages were removed.
 
 Tzu Yang's `m01`–`m07` live in `sql/queries/` (he moved them there in PR #19), with his
 optional figure code in `dashboard/matt_figures.py` and `dashboard/matt_query_specs.py`.
-The chart pages don't use those: the team keeps chart SQL at class level, and the
-m-files read as more expert than that, so his two charts use his `q05` and `q08`.
-His m-files stay in the Portfolio. Don't edit his files: ask him.
+The dashboard doesn't use those modules: his query tab runs `m08_speeding_crash_severity.sql`
+directly and draws the two charts he specified (grouped bars of deaths per crash,
+stacked bars of crash counts) in `query_figures.py`. Don't edit his files: ask him.
 
 Saved queries should read only the 31 core tables in `docs/schema/core-schema.md`
 (Jue's list). The other 22 stay in the database, but a query that needs one should
@@ -87,52 +90,20 @@ say why in its header.
 
 ---
 
-## 3. Recipe A: add a saved query (it appears on the Query Portfolio page)
+## 3. Recipe A: change a query tab
 
-1. **Create** `sql/queries/<name>.sql` with this header. Copy it exactly; the app and
-   `check.py` read these lines:
-
-   ```sql
-   -- ======================================================================
-   -- Q23 (advanced): <the question, one or two lines>
-   -- Author: <Full Name>
-   -- Technique: <e.g. CTE, window function RANK(), view, subquery, index>
-   --
-   -- <what the codes mean, what is excluded and why, caveats>
-   -- ======================================================================
-
-   USE fars;
-
-   SELECT ...;
-   ```
-
-   Statement rules (the app splits files on `;`):
-   - End each statement with `;` at the end of a line. A trailing `-- comment` after
-     the `;` is fine.
-   - No `DELIMITER` blocks, stored procedures, or `;` inside string literals.
-   - A view: `CREATE OR REPLACE VIEW ...`. The app runs every view defined in a saved
-     query at startup, so a query that reads the view works on its own.
-   - An index: `CREATE INDEX ...`. Running the file again is fine; the app skips the
-     "index already exists" error.
-
-2. **Run it** against the real database and read the result.
-
-3. **Add an entry to `PORTFOLIO`** in `portfolio.py`, under the author's section:
-
-   ```python
-   {"file": "q23_....sql", "member": "Ryan", "level": "advanced",
-    "question": "...?", "technique": "CTE · RANK() OVER (...)",
-    "insight": "<one sentence with the real numbers you just saw>"},
-   ```
-
-   - `member` must be one of `MEMBERS`.
-   - `level` is `basic` or `advanced`.
-   - The insight must state numbers from the actual output, never guesses.
-
-4. **Run `python dashboard/check.py`.**
-
-If a file has no `PORTFOLIO` entry, the page still lists it and credits it from the
-`-- Author:` line, but it shows no insight. Always add the entry.
+1. **Edit the saved file** in `sql/queries/`. Keep the header (`-- Author:`, `-- Technique:`)
+   and end each statement with `;` at the end of a line (the app splits files on `;`). No
+   `DELIMITER` blocks or `;` inside string literals. A view is `CREATE OR REPLACE VIEW ...`.
+2. **Point the tab at it** in `query_pages.py`: `show` lists the statements displayed as
+   the SQL, `run` is the statement whose rows become the result, each as
+   `(path under sql/, position in the file or a regex)`. Inline `--` comments are dropped
+   from the displayed SQL.
+3. **Insight:** the tab's `insight(result)` function writes the headline and the
+   why-it-matters paragraph from the live rows. Use only numbers the query returns.
+4. **Charts:** each tab has exactly two; their builders are in `query_figures.py`.
+5. **Run `python dashboard/check.py`.** It runs every tab against MySQL and fails if a
+   tab has no rows, no insight, or fewer than two charts with data.
 
 ---
 
@@ -268,8 +239,7 @@ all six `REQUIRED_TYPES` (basic SQL, subquery, CTE, window function, view, index
     4. Add it to `MAP_LAYERS` (app.js) with the same color and the column's `idx`.
 - **SQL panel:** the SQL button on every card (it shows the author's name) opens the
   query type, who wrote it, our notes, a **Query** tab (the SQL as run, with the
-  filters) and a **Result** tab. The full saved file is a link to its Query Portfolio
-  page, not a tab: the team asked to keep the panel to the query and its result.
+  filters) and a **Result** tab, with the path of the full saved file underneath.
 - **Index timing:** a chart whose `CHARTS` entry has an `"index"` key (`pedindex`) is run
   under `EXPLAIN ANALYZE` twice per load by `index_race()` in `app.py`, once with
   `IGNORE INDEX`. With a state filter MySQL starts from the state index instead, so the
@@ -287,13 +257,11 @@ all six `REQUIRED_TYPES` (basic SQL, subquery, CTE, window function, view, index
 | Jue | Jue Wang, **flore.otato@gmail.com** | `09`–`12`, `q23`–`q30` |
 | Saida | Saida Mahmood | `saida_*` |
 
-`AUTHOR_ALIASES` in `portfolio.py` maps those names. A new alias goes there; never
-invent a member.
+Never invent a member: `MEMBERS` in `query_pages.py` is the list `check.py` uses.
 
 **Rubric for the SQL portfolio:** each member needs 7 queries (at least 2 basic and 5
 advanced) across at least 4 categories (subquery, CTE, window function, view,
-indexing). `check.py` reports who is short. That's a message for the team, not
-something to fix by reassigning credit.
+indexing). That's a message for the team, not something to fix by reassigning credit.
 
 ## 7. Known issues: report them, don't silently change them
 
@@ -304,16 +272,9 @@ something to fix by reassigning credit.
   it only matters from the command line.
 - `saida_q11_advanced_index_school_bus.sql` leaves its index in place (its `DROP INDEX`
   is commented out). The app tolerates re-runs.
-- The 8 charts were chosen on purpose, one query type each where possible: Ryan `map`
-  (+ KPI tiles; view) and `pedindex` (q31; indexing, written to give the dashboard an
-  index example; it replaced the q17 holiday calendar); Tzu Yang `crashhours` (q05;
-  subquery) and `rollover` (q08; basic), which replaced his M03/M05 charts because those
-  read as expert-level SQL; Jue `monthly` (q09; basic) and `weather` (q11; CTE, since its
-  CTE is used twice: as the rows and inside the subquery for the average); Saida `vehstates` (saida_q2; basic) and `seats` (saida_q08; window
-  function), which she asked for. Don't swap a member's charts without asking them.
-- `q07` and `q08` (Tzu Yang) are labeled advanced in `portfolio.py`, but their techniques
-  are basic (JOINs and conditional aggregation), so the Portfolio tags them Basic SQL.
-  He still has 5 advanced queries from `m03`–`m07`.
+- The four presented queries were chosen so together they cover the rubric's types:
+  Ryan q31 (indexing), Tzu Yang m08 (subquery), Jue q13 (CTE + window function), Saida
+  q12 (view). Don't swap a member's query or charts without asking them.
 
 ## 8. Run and check
 
