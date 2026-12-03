@@ -3,49 +3,37 @@
 -- together in fatal crashes, and is that combination more common after
 -- dark?
 -- Author: Ryan Williams
--- Technique: querying a saved VIEW (v_crash_facts), CTE, GROUP BY ...
--- WITH ROLLUP for subtotals, GROUPING() to label the subtotal rows,
--- window function over the grouped result for percentages.
+-- Technique: querying a saved VIEW (v_crash_facts), CASE, GROUP BY,
+-- conditional aggregation (AVG of a yes/no test = a percentage).
 --
--- Run sql/schema/views.sql first. v_crash_facts already has one yes/no
--- flag per crash:
+-- Run sql/schema/views.sql first. v_crash_facts has one row per crash
+-- and already turns the vehicle rows into yes/no flags (1 = yes, 0 = no):
 --  * drinking_driver: any driver police-reported as drinking (DR_DRINK)
 --  * speeding: any vehicle speed-related (SPEEDREL 2-5)
 --  * is_dark: LGT_COND 2/3/6 (dark, lit or unlit)
--- Dawn/dusk (4, 5) and unknown light (7-9) are left out so the two light
--- groups are clean.
+-- Without the view, this query would need two EXISTS subqueries on
+-- vehicle for every crash. With it, the query reads like a one-table
+-- GROUP BY, and every query that uses the view defines the flags the
+-- same way.
 --
--- WITH ROLLUP adds a subtotal row for each light condition and a grand
--- total row at the end. In those rows the rolled-up column is NULL, so
--- GROUPING(col) = 1 tells us it's a subtotal and we print "All" instead.
--- pct_of_group divides each row by its light group's total. The subtotal
--- row is the largest row in its group, so MAX(COUNT(*)) OVER the group
--- finds it.
+-- LGT_COND 1 = daylight. Dawn/dusk (4, 5) and unknown light (7-9) are
+-- left out so the two groups are clean.
+--
+-- Both flags are per crash, so "drinking and speeding" means the crash
+-- had a drinking driver and a speeding vehicle. They are usually the
+-- same vehicle, but in a multi-vehicle crash they don't have to be.
 -- ======================================================================
 
 USE fars;
 
-WITH crashes AS (
-  SELECT
-    IF(is_dark, 'Dark', 'Daylight')                   AS light,
-    CASE WHEN drinking_driver AND speeding THEN '1 Drinking + speeding'
-         WHEN drinking_driver              THEN '2 Drinking only'
-         WHEN speeding                     THEN '3 Speeding only'
-         ELSE                                   '4 Neither' END AS combo,
-    FATALS
-  FROM v_crash_facts
-  WHERE LGT_COND IN (1, 2, 3, 6)
-)
 SELECT
-  IF(GROUPING(light) = 1, 'All', light)               AS light,
-  IF(GROUPING(combo) = 1, 'All crashes',
-     SUBSTRING(combo, 3))                             AS risk_factors,
-  COUNT(*)                                            AS crashes,
-  ROUND(100 * COUNT(*)
-            / MAX(COUNT(*)) OVER (PARTITION BY GROUPING(light), light), 1)
-                                                      AS pct_of_group,
-  SUM(FATALS)                                         AS deaths,
-  ROUND(AVG(FATALS), 3)                               AS deaths_per_crash
-FROM crashes
-GROUP BY light, combo WITH ROLLUP
-ORDER BY GROUPING(light), light DESC, GROUPING(combo), combo;
+  CASE WHEN is_dark = 1 THEN 'Dark' ELSE 'Daylight' END       AS light,
+  COUNT(*)                                                    AS crashes,
+  ROUND(100 * AVG(drinking_driver = 1), 1)                    AS pct_drinking,
+  ROUND(100 * AVG(speeding = 1), 1)                           AS pct_speeding,
+  SUM(drinking_driver = 1 AND speeding = 1)                   AS drinking_and_speeding,
+  ROUND(100 * AVG(drinking_driver = 1 AND speeding = 1), 1)   AS pct_both
+FROM v_crash_facts
+WHERE LGT_COND IN (1, 2, 3, 6)
+GROUP BY is_dark
+ORDER BY is_dark;

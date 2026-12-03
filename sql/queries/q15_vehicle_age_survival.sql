@@ -15,21 +15,22 @@
 -- death rate per band would mix the car's safety with the occupant's
 -- behavior. Comparing belted people only isolates the car.
 --
--- LAG(...) OVER (ORDER BY band_order) reads the previous (older) band's
+-- LAG(...) OVER (ORDER BY model_years) reads the previous (older) band's
 -- value, so change_vs_older_band is "how many points lower than the band
 -- before it". It is NULL for the oldest band because there's nothing
--- before it.
+-- before it. Every band label starts with a year, so sorting the labels
+-- as text puts them in order from oldest to newest.
 -- ======================================================================
 
 USE fars;
 
 WITH occupants AS (
   SELECT
-    CASE WHEN cu.MOD_YEAR <= 2004 THEN 1
-         WHEN cu.MOD_YEAR <= 2009 THEN 2
-         WHEN cu.MOD_YEAR <= 2014 THEN 3
-         WHEN cu.MOD_YEAR <= 2019 THEN 4
-         ELSE 5 END                       AS band_order,
+    CASE WHEN cu.MOD_YEAR <= 2004 THEN '2004 or older'
+         WHEN cu.MOD_YEAR <= 2009 THEN '2005-2009'
+         WHEN cu.MOD_YEAR <= 2014 THEN '2010-2014'
+         WHEN cu.MOD_YEAR <= 2019 THEN '2015-2019'
+         ELSE '2020-2025' END             AS model_years,
     p.REST_USE IN (1, 2, 3)               AS belted,
     p.INJ_SEV = 4                         AS killed
   FROM person p
@@ -43,24 +44,23 @@ WITH occupants AS (
 ),
 bands AS (
   SELECT
-    band_order,
+    model_years,
     COUNT(*)                                              AS occupants,
     ROUND(100 * AVG(belted), 1)                           AS pct_belted,
     ROUND(100 * SUM(killed AND belted) / SUM(belted), 1)  AS pct_killed_belted,
     ROUND(100 * SUM(killed AND NOT belted)
               / SUM(NOT belted), 1)                       AS pct_killed_unbelted
   FROM occupants
-  GROUP BY band_order
+  GROUP BY model_years
 )
 SELECT
-  ELT(band_order, '2004 or older', '2005-2009', '2010-2014',
-                  '2015-2019', '2020-2025')               AS model_years,
+  model_years,
   occupants,
   pct_belted,
   pct_killed_belted,
   ROUND(pct_killed_belted
-        - LAG(pct_killed_belted) OVER (ORDER BY band_order), 1)
+        - LAG(pct_killed_belted) OVER (ORDER BY model_years), 1)
                                                           AS change_vs_older_band,
   pct_killed_unbelted
 FROM bands
-ORDER BY band_order;
+ORDER BY model_years;
