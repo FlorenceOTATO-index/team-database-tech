@@ -9,11 +9,11 @@ before the presentation.
 | Requirement | Demonstrated by |
 |---|---|
 | Working Flask / Plotly app **hitting the DB** | Green "Live · MySQL · fars" dot in the top bar. Every card's footer says "Live query · ‹file› · N rows · N ms" |
-| **≥ 8 meaningful visuals** or interactive views | 8 charts, exactly 2 per member, plus the KPI tiles, on 2 pages (Overview, Risk), plus the Query Portfolio and Database pages |
+| **≥ 8 meaningful visuals** or interactive views | 8 charts on the 4 query tabs, exactly 2 per member, plus the Overview map, KPI tiles and charts, and the Database page |
 | **Useful controls** (filters / parameters) | State, Rural/Urban and month-range filters re-run every chart. Click a state to filter. Map layer tabs. Hover tooltips |
 | **Smooth, professional demo** | Pages load in about 0.5–1.5 s. Use this script and the setup checklist below |
 | Visuals **clearly tied to SQL outputs** | The **SQL** button on every chart: query type, who wrote it, our notes, the query as run with the filters, and the result rows |
-| SQL slide: presented queries **cover ≥ 4 categories** | Every chart card is tagged with its query type, and the strip under the page title shows all six (basic, subquery, CTE, window function, view, indexing), each linked to its chart |
+| SQL slide: presented queries **cover ≥ 4 categories** | Each query tab is labeled with its SQL coverage (Indexing, Subquery, CTE + Window function, View). Overview chart cards carry their own type tag (Basic SQL, View, Indexing) |
 
 ## Setup checklist (10 minutes before presenting)
 
@@ -36,21 +36,21 @@ before the presentation.
 | 1 | 0:00 | **Overview.** Point at the green dot, then the KPI tiles. | "Everything on screen is a live query against our 53-table MySQL database." |
 | 2 | 0:15 | **Map tabs:** All crashes → Drinking driver (blue) → Pedestrian or cyclist (pink) | "One dot per crash. Drinking crashes spread into rural areas; pedestrian deaths pack into cities." |
 | 3 | 0:40 | **Filters:** State = Texas (the map zooms in), then Area = Rural, then Jun–Aug | "Every chart re-runs its SQL with these as parameters, in about half a second." |
-| 4 | 1:05 | Point at the **query-type strip** under the title, then click **SQL · Jue** on *Deaths by month*. Show our notes, then the **Query** and **Result** tabs | "Every chart is tagged with its query type, and together they cover all six. Each panel has our notes on why we wrote it that way, the exact SQL with today's filters, and the rows it returned." |
+| 4 | 1:05 | Point at the query-type tag on a chart card, then click **SQL · Jue** on *Deaths by month*. Show our notes, then the **Query** and **Result** tabs | "Every chart is tagged with its query type. Each panel has our notes on why we wrote it that way, the exact SQL with today's filters, and the rows it returned." |
 | 5 | 1:30 | **Reset.** Scroll to *When are pedestrians killed?* and point at the two timing bars | "MySQL runs this query twice right now, with and without our index: about 5× faster with it." |
 | 5b | 1:45 | Click a state's bar on *Most vehicles in fatal crashes* | "Clicking a state filters the whole dashboard." |
-| 6 | 1:55 | **Each member's 2 charts** (see the table below): Ryan, Jue and Saida start on **Overview**, then go to **Risk** for Tzu Yang's crash hours and rollover charts, Saida's seats and Jue's weather | One sentence each, reading the insight line under the title. If asked how a query was built, open its SQL panel and use our notes. |
-| 7 | 2:30 | **Query Portfolio**: click one query | "All of our saved queries run live here: question → SQL → result → insight." |
+| 6 | 1:55 | **The four query tabs**, in order (see the table below). On each: read the domain question, point at the SQL and the coverage tag, then the live result | "Question, SQL, result: this is the query exactly as saved, run live." |
+| 7 | 2:30 | On each tab, read the **Insight · why it matters** headline, then the two charts | One sentence per chart. |
 | 8 | 2:50 | **Database** | "Schema, keys and row counts, read live from information_schema." |
 
 ## Who points at what (exactly 2 charts each, every query type once)
 
 | Member | Their charts (query type) |
 |---|---|
-| Ryan | Crash map + KPI tiles (**View**: `v_crash_facts`) and when pedestrians are killed (**Indexing**: q31, with the live timing bars), both on Overview |
-| Tzu Yang | When fatal crashes happen (**Subquery**: q05) and how often vehicles roll over (**Basic SQL**: q08), both on Risk |
-| Jue | Deaths by month (**Basic SQL**: q09) on Overview, deadlier weather (**CTE**: q11) on Risk |
-| Saida | Vehicles by state (**Basic SQL**: saida_q2) on Overview, most dangerous seat (**Window function**: saida_q08) on Risk |
+| Ryan | **Q31 · Indexing** tab: work done with and without the index, pedestrian deaths by hour |
+| Tzu Yang | **M08 · Subquery** tab: deaths per crash and fatal-crash counts by area and speeding status |
+| Jue | **Q13 · CTE + Window** tab: weekday × hour heatmap and deadliest hour per day |
+| Saida | **Q12 · View** tab: occupants by age group and death rate by age group |
 
 Before the presentation, each member should open the SQL panel on their two charts and
 read the notes out loud once. They're written from the SQL, but you're the one

@@ -98,102 +98,6 @@ GROUP BY a.STATE, st.label
 ORDER BY vehicles DESC
 LIMIT 10""",
     },
-    # ---------------------------------------------------------------- risk
-    "crashhours": {
-        "file": "q05_fatal_crashes_by_time.sql", "member": "Tzu Yang",
-        "sql": """
-SELECT
-  a.HOUR                                          AS crash_hour,
-  hr.label                                        AS time_of_day,
-  COUNT(*)                                        AS fatal_crashes,
-  ROUND(100 * COUNT(*)
-            / (SELECT COUNT(*) FROM accident a
-                WHERE a.HOUR <> 99 AND {f}), 1)   AS pct_of_known_hour_crashes
-FROM accident a
-JOIN code_labels hr
-  ON hr.`column` = 'HOUR'
- AND hr.code     = CAST(a.HOUR AS CHAR)
-WHERE a.HOUR <> 99
-  AND {f}
-GROUP BY a.HOUR, hr.label
-ORDER BY a.HOUR""",
-    },
-    "rollover": {
-        "file": "q08_rollover_by_vehicle_count.sql", "member": "Tzu Yang",
-        "sql": """
-SELECT
-  CASE
-    WHEN a.VE_FORMS = 1 THEN 'One vehicle'
-    ELSE 'Multiple vehicles'
-  END AS crash_type,
-  COUNT(*) AS vehicles_rollover_applicable,
-  SUM(cu.ROLLOVER = 3) AS vehicles_rolled_over,
-  ROUND(
-    100.0 * SUM(cu.ROLLOVER = 3)
-    / COUNT(*),
-    1
-  ) AS pct_vehicles_rolled_over
-FROM accident a
-JOIN vehicle v
-  ON a.ST_CASE = v.ST_CASE
-JOIN crash_unit cu
-  ON v.ST_CASE = cu.ST_CASE
- AND v.VEH_NO = cu.VEH_NO
-WHERE cu.ROLLOVER IN (0, 3)
-  AND {f}
-GROUP BY crash_type
-ORDER BY MIN(a.VE_FORMS)""",
-    },
-    "seats": {
-        "file": "saida_q08_advanced_window_seat_rank.sql", "member": "Saida",
-        "sql": """
-WITH seat_stats AS (
-  SELECT
-    o.seat_label,
-    COUNT(*)      AS people,
-    SUM(o.died)   AS deaths,
-    AVG(o.died)   AS death_rate
-  FROM v_occupant_safety o
-  JOIN accident a
-    ON a.ST_CASE = o.ST_CASE
-  WHERE {f}
-    AND o.seat_label IS NOT NULL
-  GROUP BY o.seat_label
-)
-SELECT
-  seat_label,
-  people,
-  deaths,
-  ROUND(100 * death_rate, 1)               AS pct_died,
-  RANK() OVER (ORDER BY death_rate DESC)   AS risk_rank
-FROM seat_stats
-WHERE people >= 30                                          -- skip seats with too few people
-  AND people >= 0.005 * (SELECT SUM(people) FROM seat_stats) -- and rare spots like the truck bed
-ORDER BY risk_rank""",
-    },
-    "weather": {
-        "file": "11_weather_when_avg_death.sql", "member": "Jue",
-        "sql": """
-WITH w AS (
-  SELECT a.WEATHER, COUNT(*) AS crashes, SUM(a.FATALS) AS deaths
-  FROM accident a
-  WHERE {f}
-  GROUP BY a.WEATHER
-)
-SELECT
-  l.label                                              AS weather,
-  w.crashes,
-  w.deaths,
-  ROUND(w.deaths / w.crashes, 3)                       AS deaths_per_crash,
-  ROUND((SELECT SUM(deaths) / SUM(crashes) FROM w), 3) AS overall_deaths_per_crash
-FROM w
-LEFT JOIN code_labels l
-  ON l.`column` = 'WEATHER'
- AND l.code     = CAST(w.WEATHER AS CHAR)
-WHERE w.WEATHER NOT IN (98, 99)
-  AND w.crashes >= 20
-ORDER BY deaths_per_crash DESC""",
-    },
 }
 
 
@@ -211,27 +115,14 @@ SOURCES = {
                 "Same monthly crash counts as q09. Deaths are summed from accident directly, so each crash's deaths count once."),
     "vehstates": (["queries/saida_q2_basic.sql"],
                   "saida_q2 showing the top 10 states instead of the top 5."),
-    "crashhours": (["queries/q05_fatal_crashes_by_time.sql"],
-                   "q05 with the dashboard filters added, in both the main query and the subquery, "
-                   "and sorted by hour for the chart instead of by count."),
-    "rollover": (["queries/q08_rollover_by_vehicle_count.sql"],
-                 "q08 exactly as saved, with the dashboard filters added."),
-    "seats": (["queries/saida_q08_advanced_window_seat_rank.sql",
-               "queries/saida_q07_advanced_view_occupant_safety.sql"],
-              "saida_q08's RANK() over her view v_occupant_safety (built by saida_q07), joined to accident for "
-              "the filters. Her file keeps seats with 500+ people; here a seat needs at least 30 people and "
-              "0.5% of the occupants under the current filters, which keeps the same seats with no filters."),
-    "weather": (["queries/11_weather_when_avg_death.sql"],
-                "q11 showing every weather type with at least 20 crashes, with the average marked; "
-                "the saved file lists only the ones above average."),
 }
 
 
 # ---------------------------------------------------------------- query types
 # The rubric grades the *coverage* of the queries we present: subqueries,
-# CTEs, window functions, views, indexing... Every chart is tagged with the
-# one technique it is the team's example of, and check.py fails if any of
-# these six is missing from the charts.
+# CTEs, window functions, views, indexing... Every Overview chart and every
+# query tab (query_pages.py) is tagged with the techniques it is the team's
+# example of, and check.py fails if any of these six is missing.
 QUERY_TYPES = {
     "basic": ("Basic SQL", "SELECT, WHERE, JOIN, GROUP BY"),
     "subquery": ("Subquery", "a query inside another query"),
@@ -239,8 +130,6 @@ QUERY_TYPES = {
     "window": ("Window function", "OVER (...): rank or compare rows without collapsing them"),
     "view": ("View", "a saved query used like a table"),
     "index": ("Indexing", "a sorted lookup structure that makes a filter fast"),
-    # not one of the six the charts must cover; used to tag Portfolio queries
-    "other": ("Other advanced", "ROLLUP, set operations, UNION"),
 }
 REQUIRED_TYPES = ["basic", "subquery", "cte", "window", "view", "index"]
 
@@ -251,10 +140,6 @@ CHART_TYPES = {
     "pedindex": ("index", "Covering index · EXPLAIN ANALYZE · 3-table JOIN"),
     "monthly": ("basic", "WHERE · GROUP BY · COUNT · SUM"),
     "vehstates": ("basic", "3-table JOIN · GROUP BY · LIMIT"),
-    "crashhours": ("subquery", "Scalar subquery for a share · JOIN to code_labels"),
-    "rollover": ("basic", "3-table JOIN · CASE · conditional SUM"),
-    "seats": ("window", "RANK() OVER · CTE · reads a view"),
-    "weather": ("cte", "CTE used twice · scalar subquery"),
 }
 
 # Our notes, shown at the top of each chart's SQL panel: why we picked this
@@ -301,17 +186,6 @@ TALKING_POINTS = {
         ("Watch out", "If we joined to person first, SUM(FATALS) would add each crash's deaths once per person in "
          "it. Staying at one row per crash avoids that double count."),
     ],
-    "weather": [
-        ("Why a CTE", "We needed the per-weather totals twice: once as the rows we list, and once inside a "
-         "subquery to get the overall deaths per crash. Naming them once as the CTE w means the GROUP BY is "
-         "only written once, and both places read the same numbers."),
-        ("How we built it", "w groups crashes by weather with COUNT(*) and SUM(FATALS). The main query adds "
-         "the weather names from code_labels and divides deaths by crashes. (SELECT SUM(deaths) / SUM(crashes) "
-         "FROM w) is the overall rate across all crashes, not an average of the weather rates, and it shows on "
-         "every row so each weather type can be compared with it."),
-        ("Data cleaning", "We drop codes 98 and 99 (not reported, unknown) and any weather with under 20 crashes, "
-         "so a type with 3 crashes can't end up on top by luck."),
-    ],
     "vehstates": [
         ("Why basic SQL", "Counting vehicles per state is just a join and a GROUP BY: vehicle has one row per "
          "vehicle, the state is on accident, and the state's name is in code_labels."),
@@ -319,36 +193,5 @@ TALKING_POINTS = {
          "state, ORDER BY the count descending, LIMIT 10."),
         ("Watch out", "Raw counts mostly follow population and miles driven, so big states lead. That's why the "
          "other charts use rates. Clicking a bar filters the whole dashboard to that state."),
-    ],
-    "seats": [
-        ("Why a window function", "We wanted each seat's death rate and its rank in the same result. GROUP BY "
-         "turns the people into one row per seat, then RANK() OVER (ORDER BY death_rate DESC) numbers those rows "
-         "without collapsing them."),
-        ("How we built it", "The CTE seat_stats reads Saida's view v_occupant_safety (one row per occupant, with a "
-         "seat label and a died flag), joined to accident for the filters, and gets people, deaths and AVG(died) "
-         "for each seat. We only rank seats with at least 30 people and at least 0.5% of everyone in the result, "
-         "so a rare spot like riding on the outside of the vehicle (66 people) can't top the list."),
-        ("Why RANK", "RANK leaves a gap after a tie (1, 1, 3), DENSE_RANK doesn't (1, 1, 2), and ROW_NUMBER never "
-         "ties. RANK is how you'd number a league table, so it fits here."),
-    ],
-    "crashhours": [
-        ("Why a subquery", "We wanted each hour's share of all the crashes, not just its count. The total has to "
-         "come from the whole table, while the main query is grouped by hour, so a scalar subquery works out "
-         "that one total and every hour is divided by it."),
-        ("How we built it", "accident joins code_labels to get a readable name for each hour, GROUP BY hour "
-         "counts the crashes, and the subquery (SELECT COUNT(*) FROM accident ...) gives the total. Both use the "
-         "same WHERE, so the shares add up to 100% under any filter."),
-        ("Watch out", "HOUR 99 means unknown, so we leave it out of both the counts and the total. These are "
-         "counts, not risk: more people drive at 5 pm than at 4 am, and FARS doesn't tell us how many."),
-    ],
-    "rollover": [
-        ("Why basic SQL", "It's a straight join and group: each vehicle row joins its crash (for the number of "
-         "vehicles) and its crash_unit row (for ROLLOVER), then we count per crash type."),
-        ("How we built it", "Three tables: accident to vehicle on ST_CASE, then crash_unit on ST_CASE and VEH_NO. "
-         "Joining on both keys matters, or every vehicle would match every unit in the crash. CASE sorts the "
-         "crash into one or multiple vehicles, and SUM(cu.ROLLOVER = 3) counts rollovers because the test is 1 "
-         "when true and 0 when false."),
-        ("Data cleaning", "ROLLOVER 8 means not applicable (motorcycles, mopeds), so we keep only 0 and 3. FARS "
-         "only has fatal crashes, so this compares vehicles that were already in a deadly crash."),
     ],
 }

@@ -124,48 +124,11 @@ const CHARTS = {
       },
       extra: () => '<p class="note">Raw counts follow population and miles driven, not road danger. Click a bar to filter by that state.</p>' },
   ],
-  risk: [
-    { id: 'crashhours', title: 'When do fatal crashes happen?', span: 'span-4',
-      insight(d) {
-        const c = col(d);
-        const most = d.rows.reduce((m, r) => (r[c.fatal_crashes] > m[c.fatal_crashes] ? r : m));
-        const least = d.rows.reduce((m, r) => (r[c.fatal_crashes] < m[c.fatal_crashes] ? r : m));
-        return `<b>${hourName(most[c.crash_hour])}</b> has the most fatal crashes (${fmt(most[c.fatal_crashes])}, ${p1(Number(most[c.pct_of_known_hour_crashes]))}% of the total); ` +
-          `${hourName(least[c.crash_hour])} has the fewest (${fmt(least[c.fatal_crashes])}).`;
-      },
-      extra: () => '<p class="note">Counts of fatal crashes, not risk per trip: there is far more traffic at 5 pm than at 4 am. Crashes with an unknown hour (code 99) are left out.</p>' },
-    { id: 'rollover', title: 'How often vehicles roll over', span: 'span-2',
-      insight(d) {
-        const c = col(d), get = (g) => d.rows.find((r) => r[c.crash_type] === g);
-        const one = get('One vehicle'), multi = get('Multiple vehicles');
-        if (!one || !multi) return 'Not enough vehicles under these filters to compare.';
-        const a = Number(one[c.pct_vehicles_rolled_over]), b = Number(multi[c.pct_vehicles_rolled_over]);
-        return `<b>${p1(a)}%</b> of vehicles in one-vehicle crashes rolled over, vs ${p1(b)}% in multi-vehicle crashes` + (b ? ` (${(a / b).toFixed(1)}×).` : '.');
-      },
-      extra: () => '<p class="note">Only vehicles where rollover applies: code 8 (motorcycles, mopeds) is left out.</p>' },
-    { id: 'seats', title: 'Which seat is the most dangerous?', span: 'span-3',
-      insight(d) {
-        const sum = (rs, i) => rs.reduce((a, r) => a + Number(r[i]), 0);
-        const rate = (pfx) => { const rs = d.rows.filter((r) => String(r[0]).startsWith(pfx)); return rs.length ? pct(sum(rs, 2), sum(rs, 1)) : 0; };
-        const first = d.rows[0], front = rate('Front Seat'), back = rate('Second Seat');
-        const name = first[0] === 'Front Seat, Left Side' ? 'The driver’s seat' : esc(first[0]);
-        return `<b>${name}</b> ranks first: ${p1(Number(first[3]))}% of its occupants died.` +
-          (front && back ? ` The front row is <b>${(front / back).toFixed(1)}×</b> as deadly as the second (${p1(front)}% vs ${p1(back)}%).` : '');
-      },
-      extra: () => '<p class="note">RANK() runs after GROUP BY, so it ranks seats, not people. Gray: “Reported as Unknown” is missing data, not a seat. These are deaths among people already in a fatal crash, not the risk of an ordinary trip.</p>' },
-    { id: 'weather', title: 'Deadlier weather', span: 'span-3',
-      insight(d) {
-        const overall = d.rows[0][4];
-        const above = d.rows.filter((r) => r[3] > overall && r[1] >= 50);
-        return above.length ? `<b>${esc(above[0][0])}</b> crashes kill ${Number(above[0][3]).toFixed(2)} people per crash vs ${Number(overall).toFixed(2)} on average.` : 'No common weather type is above average under these filters.';
-      } },
-  ],
 };
 const ALL_CHARTS = Object.values(CHARTS).flat();
 
 const PAGES = {
   overview: { eyebrow: 'NHTSA FARS · 2024', title: 'Every fatal crash in America, 2024', lede: 'FARS records every crash on a U.S. public road where someone died within 30 days. Each chart below runs a live query against our 53-table MySQL database. Change a filter and every chart re-queries.' },
-  risk: { eyebrow: '02 · Risk', title: 'What makes a crash deadlier?', lede: 'What time crashes happen, how often vehicles roll over, where people sat and what the weather was. Everyone counted here was in a crash that killed someone.' },
 };
 
 // ------------------------------------------------------------------ cards
@@ -250,7 +213,7 @@ async function loadChart(def, gen) {
 function renderChartPage(page) {
   const meta = PAGES[page];
   const defs = CHARTS[page];
-  let html = `<div class="page-head"><div><div class="eyebrow">${esc(meta.eyebrow)}</div><h1>${esc(meta.title)}</h1><p>${esc(meta.lede)}</p></div></div>` + coverageStrip();
+  let html = `<div class="page-head"><div><div class="eyebrow">${esc(meta.eyebrow)}</div><h1>${esc(meta.title)}</h1><p>${esc(meta.lede)}</p></div></div>`;
   if (page === 'overview') {
     const [mapDef, ...rest] = defs;
     html += `<div class="hero">${cardShell(mapDef)}<div class="kpis" id="kpis" aria-live="polite">${'<div class="kpi"><div class="label">&nbsp;</div><div class="value">–</div></div>'.repeat(4)}</div></div>`;
@@ -262,19 +225,8 @@ function renderChartPage(page) {
   refreshCharts();
 }
 
-// Which chart shows each required query type (the rubric grades the variety of
-// the queries we present). Each chart name jumps to that chart.
-const REQUIRED_TYPES = ['basic', 'subquery', 'cte', 'window', 'view', 'index'];
 const pageOf = (cid) => Object.keys(CHARTS).find((p) => CHARTS[p].some((c) => c.id === cid));
-function coverageStrip() {
-  if (!META.chart_types) return '';
-  const items = REQUIRED_TYPES.map((k) => {
-    const defs = ALL_CHARTS.filter((c) => META.chart_types[c.id] === k);
-    return `<div class="cov-item"><span class="qtype ${defs.length ? '' : 'missing'}">${esc(typeLabel(k))}</span>
-      ${defs.map((c) => `<a href="#${pageOf(c.id)}/${c.id}" data-goto="${c.id}">${esc(c.title)}</a>`).join('') || '<span class="cov-none">not shown yet</span>'}</div>`;
-  }).join('');
-  return `<nav class="coverage" aria-label="Query types shown on the dashboard"><div class="cov-title">Every query type, at least once</div><div class="cov-items">${items}</div></nav>`;
-}
+const QPAGES = () => META.pages || [];
 
 const KPI_DEF = { id: 'kpis', title: 'Headline numbers' };
 async function loadKpis(gen) {
@@ -359,9 +311,7 @@ async function openSqlPanel(def) {
   const byline = authors.length > 1 ? authors.map((a) => `<b>${esc(a.who)}</b> (${esc(a.file)})`).join(' and ') : `<b>${esc(authors[0] ? authors[0].who : d.member)}</b>`;
   const tabs = [{ key: 'run', label: 'Query', sub: 'as this chart runs it · ' + filterText() },
     { key: 'rows', label: 'Result', sub: fmt(d.rows.length) + ' rows · ' + (d.ms ?? '–') + ' ms' }];
-  // the full saved files open in the Query Portfolio (schema files have no Portfolio entry)
-  const saved = d.sources.map((s) => (s.path.startsWith('queries/') || s.path.includes('contributions/')
-    ? `<a href="#portfolio/${encodeURIComponent(s.name)}">${esc(s.name)}</a>` : `<code>sql/${esc(s.path)}</code>`)).join(' + ');
+  const saved = d.sources.map((s) => `<code>sql/${esc(s.path)}</code>`).join(' + ');
   const talk = (d.talk || []).map(([lead, text]) => `<li><b>${esc(lead)}.</b> ${esc(text)}</li>`).join('');
   dlg.innerHTML = `<div class="drawer">
     <header class="drawer-head">
@@ -388,7 +338,6 @@ async function openSqlPanel(def) {
   dlg.setAttribute('aria-labelledby', 'sql-dialog-title');
   dlg.onclick = (e) => {
     if (e.target === dlg || e.target.closest('[data-close]')) dlg.close();
-    if (e.target.closest('a[href^="#portfolio/"]')) dlg.close();
     const t = e.target.closest('[data-tab]');
     if (t) show(t.dataset.tab);
   };
@@ -440,52 +389,63 @@ function setMapLayer(traces) {
   });
 }
 
-// ------------------------------------------------------------------ portfolio page
-let PORT = null;
-async function renderPortfolio() {
-  $('#main').innerHTML = `<div class="page-head"><div><div class="eyebrow">03 · SQL portfolio</div><h1>Query Portfolio</h1>
-    <p>Every saved query in <code>sql/queries/</code>, run live. Each one follows question → SQL → result → insight.</p></div></div>
-    <div class="member-tiles" id="member-tiles"></div><div class="portfolio"><nav class="qlist" id="qlist" aria-label="Saved queries"></nav><section class="qdetail" id="qdetail"></section></div>`;
-  if (!PORT) PORT = await getJSON('/api/queries');
-  const groups = PORT.members.concat(PORT.queries.some((q) => q.member === 'Unassigned') ? ['Unassigned'] : []);
-  $('#member-tiles').innerHTML = PORT.members.map((m) => {
-    const qs_ = PORT.queries.filter((q) => q.member === m);
-    const b = qs_.filter((q) => q.level === 'basic').length, a = qs_.filter((q) => q.level === 'advanced').length;
-    return `<div class="member-tile"><div class="name">${esc(m)}</div><div class="counts"><b>${qs_.length}</b>queries · ${b} basic · ${a} advanced</div></div>`;
-  }).join('');
-  const qid = (f) => (f.match(/^(q\d+|m\d+|\d+)/) || [])[0]?.replace(/^(\d)/, 'q$1') || (f.match(/saida_q(\d)/) ? 's' + f.match(/saida_q(\d)/)[1] : f.slice(0, 4));
-  $('#qlist').innerHTML = groups.map((m) => `<div class="qgroup">${esc(m)}</div>` + PORT.queries.filter((q) => q.member === m).map((q) =>
-    `<button type="button" class="qitem" data-q="${esc(q.file)}"><span class="qid">${esc(qid(q.file))}</span><span><span class="qq">${esc(q.question)}</span><br><span class="lvl ${q.level === 'advanced' ? 'adv' : ''}">${esc(q.level)}</span>${(q.types || []).map((t) => `<span class="qtype sm">${esc(PORT.query_types[t] || t)}</span>`).join('')}</span></button>`).join('')).join('');
-  $('#qlist').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (b) showQuery(b.dataset.q); });
-  const want = decodeURIComponent((location.hash.split('/')[1] || ''));
-  showQuery(PORT.queries.find((q) => q.file === want) ? want : PORT.queries[0].file);
+// ------------------------------------------------------------------ query tabs
+// One tab per presented query: domain question -> SQL -> result -> insight -> two charts.
+// /api/page/<id> runs the saved file exactly as saved; the filters bar does not apply.
+function qTable(t) {
+  if (!t.rows.length) return '<div class="empty">No rows.</div>';
+  const isNum = t.columns.map((_, i) => t.rows.every((r) => r[i] == null || typeof r[i] === 'number'));
+  const cell = (v, i) => (v == null ? '<span style="color:#8a93a5">NULL</span>'
+    : esc(isNum[i] && Number.isInteger(v) && Math.abs(v) >= 1000 ? fmt(v) : v));
+  return `${t.title ? `<p class="table-title">${esc(t.title)}</p>` : ''}<div class="result-wrap"><table class="result-table">
+    <thead><tr>${t.columns.map((c, i) => `<th scope="col" class="${isNum[i] ? 'num' : ''}">${esc(c)}</th>`).join('')}</tr></thead>
+    <tbody>${t.rows.map((r) => `<tr>${r.map((v, i) => `<td class="${isNum[i] ? 'num' : ''}">${cell(v, i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${t.note ? `<p class="note">${esc(t.note)}</p>` : ''}`;
 }
-function resultTable(r) {
-  if (r.columns.length === 1 && /^EXPLAIN$/i.test(r.columns[0])) return `<pre class="explain">${esc(r.rows.map((x) => x[0]).join('\n\n'))}</pre>`;
-  const isNum = r.columns.map((_, i) => r.rows.every((row) => row[i] == null || typeof row[i] === 'number'));
-  return `<div class="result-wrap"><table class="result-table"><thead><tr>${r.columns.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0, 50).map((row) =>
-    `<tr>${row.map((v, i) => `<td class="${isNum[i] ? 'num' : ''}">${v == null ? '<span style="color:#8a93a5">NULL</span>' : esc(isNum[i] && Number.isInteger(v) && Math.abs(v) >= 1000 ? fmt(v) : v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="note">${fmt(r.total_rows)} row${r.total_rows === 1 ? '' : 's'}${r.total_rows > 50 ? ' (first 50 shown)' : ''} · ${r.ms} ms</p>`;
+const drawn = [];
+async function drawPlot(el, figure) {
+  const h = figure.layout.height || 320;
+  el.style.height = h + 'px';
+  delete figure.layout.height;
+  figure.layout.autosize = true;
+  await Plotly.react(el, figure.data, figure.layout, PLOTLY_CONFIG);
+  const ro = new ResizeObserver(() => { if (el.isConnected && el.offsetParent) Plotly.Plots.resize(el); });
+  ro.observe(el);
+  drawn.push(ro);
 }
-async function showQuery(file) {
-  const q = PORT.queries.find((x) => x.file === file);
-  history.replaceState(null, '', '#portfolio/' + encodeURIComponent(file));
-  $$('.qitem').forEach((b) => b.setAttribute('aria-current', String(b.dataset.q === file)));
-  const el = $('#qdetail');
-  el.innerHTML = `<div class="card"><div class="qmeta"><span class="chip">${esc(q.member)}</span><span class="chip">${esc(q.level || 'query')}</span><span class="chip">${esc(file)}</span>${(q.types || []).map((t) => `<span class="qtype">${esc(PORT.query_types[t] || t)}</span>`).join('')}</div>
-      <h2>${esc(q.question)}</h2><p class="insight">${esc(q.technique)}</p></div>
-    <div class="card"><p class="step-label">Result (running live)</p><div id="qresult" style="position:relative;min-height:120px"><div class="spinner"></div></div></div>
-    ${q.insight ? `<div class="insight-box"><div class="eyebrow">Insight</div>${esc(q.insight)}</div>` : ''}
-    <div class="card"><p class="step-label">SQL · ${esc(q.path || file)}</p><pre class="sql" style="max-height:520px">…</pre></div>`;
+async function renderQueryPage(p) {
+  drawn.splice(0).forEach((ro) => ro.disconnect());
+  const gen = generation;
+  $('#main').innerHTML = `<div class="page-head qhead"><div>
+      <div class="eyebrow">${esc(p.code)} · ${esc(p.member)}</div>
+      <p class="step-label">01 · Domain question</p>
+      <h1>${esc(p.question)}</h1>
+      <div class="cov-tags" id="cov-tags"><span class="cov-label">SQL coverage</span>${p.coverage.map((k) => `<span class="qtype lg">${esc(typeLabel(k))}</span>`).join('')}</div>
+    </div></div>
+    <div class="grid" id="qpage"><div class="card span-6" style="min-height:200px"><div class="spinner"></div></div></div>`;
+  let d;
   try {
-    const d = await getJSON('/api/queries/' + encodeURIComponent(file));
-    if (!$('#qresult')) return;
-    $('pre.sql', el).innerHTML = highlightSQL(d.source.trim());
-    $('#qresult').innerHTML = (d.results.map(resultTable).join('<div style="height:14px"></div>') || '<div class="empty">No result set.</div>') +
-      (d.error ? `<div class="err" style="min-height:0;margin-top:12px">MySQL error: ${esc(d.error)}${/idx_/.test(d.error) ? ' (run sql/schema/indexes.sql first)' : ''}</div>` : '');
+    d = await getJSON('/api/page/' + p.id);
   } catch (e) {
-    $('#qresult').innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    if (gen === generation) $('#qpage').innerHTML = `<div class="card span-6"><div class="err">Query failed: ${esc(e.message)}</div>${e.data && e.data.sql ? `<pre class="sql">${highlightSQL(e.data.sql)}</pre>` : ''}</div>`;
+    return;
   }
+  if (gen !== generation) return;
+  $('#cov-tags').insertAdjacentHTML('beforeend', `<span class="qtech">${esc(d.techniques)}</span>`);
+  const wide = d.visuals.some((v) => v.wide);
+  $('#qpage').innerHTML = `
+    <article class="card span-3"><p class="step-label">02 · SQL</p>
+      <p class="qsrc"><code>${esc(d.path)}</code></p>
+      <pre class="sql qsql">${highlightSQL(d.sql)}</pre></article>
+    <article class="card span-3"><p class="step-label">03 · Result <span class="live">live · ${d.ms} ms</span></p>
+      ${d.tables.map(qTable).join('<div style="height:16px"></div>')}</article>
+    <div class="insight-box span-6"><div class="eyebrow">04 · Insight · why it matters</div>
+      <p class="headline">${d.headline}</p><p>${d.why}</p></div>
+    <div class="section-title span-6"><span>05</span><h2>Visualizations</h2></div>
+    ${d.visuals.map((v, i) => `<article class="card ${wide ? 'span-6' : 'span-3'}">
+      <header class="card-head"><div><h3>${esc(v.title)}</h3><p class="insight">${esc(v.caption)}</p></div></header>
+      <div class="card-body"><div class="plot" id="qplot-${i}" role="img" aria-label="${esc(v.title)}"></div></div></article>`).join('')}`;
+  for (const [i, v] of d.visuals.entries()) await drawPlot($('#qplot-' + i), v.figure);
 }
 
 // ------------------------------------------------------------------ database page
@@ -501,7 +461,7 @@ async function renderDatabase() {
           <dt>Source</dt><dd>NHTSA Fatality Analysis Reporting System, 2024 national + auxiliary files</dd>
           <dt>Coverage</dt><dd>Every crash on a U.S. public road (50 states + DC) with a death within 30 days</dd>
           <dt>Raw data</dt><dd id="raw-recap">…</dd>
-          <dt>Since the midpoint</dt><dd>3 indexes (indexes.sql), 1 view (v_crash_facts), the saved query portfolio, this dashboard</dd>
+          <dt>Since the midpoint</dt><dd>3 indexes (indexes.sql), 1 view (v_crash_facts), four presented queries with two charts each, this dashboard</dd>
         </dl>
         <p class="step-label" style="margin-top:22px">Load pipeline</p>
         <ol class="pipeline">
@@ -537,11 +497,12 @@ async function renderDatabase() {
 let scrollTarget = null;
 function route() {
   const page = (location.hash.replace('#', '').split('/')[0]) || 'overview';
-  const renamed = { behavior: 'risk', survival: 'risk' }[page] || page;  // old links still work
-  state.page = ['overview', 'risk', 'portfolio', 'database'].includes(renamed) ? renamed : 'overview';
+  const qp = QPAGES().find((p) => p.id === page);
+  state.page = qp || ['overview', 'database'].includes(page) ? page : 'overview';
   $$('.tabs a').forEach((a) => (a.dataset.page === state.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   $('#filters').hidden = !CHARTS[state.page];
   generation++;
+  drawn.splice(0).forEach((ro) => ro.disconnect());   // stop resizing charts from the page we left
   window.scrollTo(0, 0);
   if (CHARTS[state.page]) {
     renderChartPage(state.page);
@@ -550,9 +511,9 @@ function route() {
     scrollTarget = location.hash.split('/')[1] || null;
     if (scrollTarget) setTimeout(() => { scrollTarget = null; }, 6000);
   }
-  else if (state.page === 'portfolio') renderPortfolio();
+  else if (qp) renderQueryPage(qp);
   else renderDatabase();
-  document.title = `FARS 2024 · ${state.page[0].toUpperCase() + state.page.slice(1)}`;
+  document.title = `FARS 2024 · ${qp ? qp.code + ' ' + qp.tab : state.page[0].toUpperCase() + state.page.slice(1)}`;
 }
 
 async function init() {
@@ -562,11 +523,14 @@ async function init() {
     $('#f-state').insertAdjacentHTML('beforeend', META.states.map((s) => `<option value="${s.code}">${esc(s.name)}</option>`).join(''));
     $('#conn').classList.add('ok');
     $('#conn-text').innerHTML = `Live · MySQL ${esc(META.version.split('-')[0])} · <code>${esc(META.database)}</code>`;
+    // one tab per presented query, right after Overview
+    $('.tabs a[data-page="overview"]').insertAdjacentHTML('afterend', QPAGES().map((p) =>
+      `<a href="#${p.id}" data-page="${p.id}"><span class="tab-code">${esc(p.code)}</span>${esc(p.tab)}</a>`).join(''));
   } catch (e) {
     $('#conn').classList.add('bad');
     $('#conn-text').textContent = 'Database not reachable: check .env';
   }
-  addEventListener('hashchange', () => { if (!location.hash.startsWith('#portfolio/') || state.page !== 'portfolio') route(); });
+  addEventListener('hashchange', route);
   route();
 }
 init();
