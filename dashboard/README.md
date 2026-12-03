@@ -63,9 +63,8 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
   from. It also serves plotly.js from the installed `plotly` package, so the charts
   work without internet.
 - **Query type on every card**: a tag such as WINDOW FUNCTION or INDEXING, with the
-  techniques next to it (`CHART_TYPES` in `charts.py`). The strip under each page title
-  lists all six types the rubric asks for (basic SQL, subquery, CTE, window function,
-  view, indexing) and which chart shows each one; click a chart name to jump to it.
+  techniques next to it (`CHART_TYPES` in `charts.py`). Each query tab shows its SQL
+  coverage label under the question.
 - **SQL button on every card** (it shows the author's name): opens a side panel with:
   - the query type and who wrote the query
   - **our notes**: why we picked this query type, how we built it, and anything to
@@ -114,8 +113,7 @@ browser (plotly.js)  --fetch-->  Flask (app.py)  --PyMySQL-->  MySQL 8 · fars (
 
 The four query tabs hold the 8 presented charts: exactly 2 per member, each drawn from
 that member's own query. With the Overview charts (basic SQL, the view and the index) they
-show every query type the rubric lists at least once; the coverage strip on every page
-links each type to where it is shown.
+show every query type the rubric lists at least once (`check.py` verifies this).
 
 **Controls:**
 - State, area (rural/urban) and month-range filters apply to every chart.
