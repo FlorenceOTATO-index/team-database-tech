@@ -1,7 +1,7 @@
 # Saida — SQL portfolio
 
-This folder contains Saida's final-presentation SQL set. The seven final files are
-two basic queries and five advanced queries, with one primary technique
+This folder contains Saida's final-presentation SQL set. The eight final files are
+two basic queries and six advanced queries, with one primary technique
 demonstrated by each advanced query.
 
 ## Final presentation set
@@ -15,6 +15,7 @@ demonstrated by each advanced query.
 | `saida_q09_advanced_subquery_parked_units.sql` | Advanced | `IN` subquery | Are parked/working-vehicle crashes deadlier? |
 | `saida_q10_advanced_cte_school_bus.sql` | Advanced | CTE | How do school-bus crashes compare with other fatal crashes? |
 | `saida_q11_advanced_index_school_bus.sql` | Advanced | index and `EXPLAIN ANALYZE` | How much work does an index remove from a selective filter? |
+| `saida_q12_advanced_view_age_survival.sql` | Advanced | saved view, `CASE` bands | Does an occupant's age change their chance of surviving a crash? |
 
 The earlier files `saida_q1_basic.sql` through `saida_q4_advanced.sql` remain
 part of the mid-presentation work and are still valid saved queries.
@@ -23,10 +24,15 @@ part of the mid-presentation work and are still valid saved queries.
 
 Run the final database load first. Then:
 
-1. Run `saida_q07_advanced_view_occupant_safety.sql` if the later seat query
+1. Run `saida_q07_advanced_view_occupant_safety.sql` first if the seat query
    needs the `v_occupant_safety` view.
-2. Run the remaining queries in any order.
-3. Run `saida_q11_advanced_index_school_bus.sql` only in the physical `fars`
+2. `saida_q12_advanced_view_age_survival.sql` creates its own view,
+   `v_occupant`, in the same file, so it can be run on its own. The two views
+   are independent: `v_occupant_safety` decodes seat, restraint and air-bag
+   labels for Q07 and Q08, while `v_occupant` is four columns with no joins.
+   Both define a death the same way, as `INJ_SEV = 4`.
+3. Run the remaining queries in any order.
+4. Run `saida_q11_advanced_index_school_bus.sql` only in the physical `fars`
    database, because its result depends on a real index and `EXPLAIN ANALYZE`.
 
 The dashboard's Query Portfolio page runs saved files live. Its own startup code
@@ -59,6 +65,10 @@ The saved files intentionally share totals that can be used as cross-checks:
 - the corresponding death totals should add back to 39,254;
 - seat-position counts should agree with the occupant population used by the
   view;
+- the age bands in the age-survival query should add back to the occupant
+  population: 77,208 occupants with a recorded age plus 2,098 with `AGE` coded
+  998 or 999 give the 79,306 occupants counted by the seat-position query, and
+  30,707 deaths plus 61 give 30,768;
 - the indexed school-bus query should return the same rows before and after
   the index, while changing the access plan.
 
