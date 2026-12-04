@@ -39,6 +39,13 @@
 
 USE fars;
 
+-- 0. The index this file measures. It is created once, after loading, in
+--    sql/schema/indexes.sql (not here, so this file can be rerun):
+--
+--      CREATE INDEX idx_person_type_severity ON person (PER_TYP, INJ_SEV);
+--
+--    Statements 1 and 3 can use it; statement 2 hides it with IGNORE INDEX.
+
 -- 1. The answer: pedestrian deaths by day of week and hour of the crash.
 --    calendar holds DAY_WEEK for each date (1 = Sunday ... 7 = Saturday).
 --    HOUR 99 means unknown, so it is left out.
