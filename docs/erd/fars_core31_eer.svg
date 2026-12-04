@@ -1,0 +1,494 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6000 3520' width='6000' height='3520'>
+<rect width='6000' height='3520' fill='#FFFFFF'/>
+<line x1='3000' y1='560' x2='2660' y2='810' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3000' y1='560' x2='2870' y2='840' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3000' y1='560' x2='3110' y2='840' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3000' y1='560' x2='3340' y2='810' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='2996.0' y1='300.0' x2='2996.0' y2='560.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3004.0' y1='300.0' x2='3004.0' y2='560.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3004.0' y1='300.0' x2='3004.0' y2='115.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2996.0' y1='300.0' x2='2996.0' y2='115.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2469.0' y1='433.9' x2='2999.0' y2='563.9' stroke='#1F3864' stroke-width='2'/>
+<line x1='2471.0' y1='426.1' x2='3001.0' y2='556.1' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='426.0' x2='2000.0' y2='426.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='434.0' x2='2000.0' y2='434.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='564.0' x2='3000.0' y2='564.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='556.0' x2='3000.0' y2='556.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='556.0' x2='2000.0' y2='556.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='564.0' x2='2000.0' y2='564.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470' y1='690' x2='3000' y2='560' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='2470.0' y1='686.0' x2='2000.0' y2='686.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='2470.0' y1='694.0' x2='2000.0' y2='694.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3530.0' y1='556.0' x2='3000.0' y2='556.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3530.0' y1='564.0' x2='3000.0' y2='564.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3530.0' y1='564.0' x2='4000.0' y2='564.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3530.0' y1='556.0' x2='4000.0' y2='556.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='4000' y1='560' x2='3880' y2='400' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4000' y1='560' x2='4130' y2='400' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='2151.7' y1='963.6' x2='3001.7' y2='563.6' stroke='#1F3864' stroke-width='2'/>
+<line x1='2148.3' y1='956.4' x2='2998.3' y2='556.4' stroke='#1F3864' stroke-width='2'/>
+<line x1='2148.1' y1='956.5' x2='1698.1' y2='1196.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='2151.9' y1='963.5' x2='1701.9' y2='1203.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='1700' y1='1200' x2='2090' y2='1215' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1200' x2='2110' y2='1300' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1200' x2='2070' y2='1390' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1200' x2='1990' y2='1480' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1200' x2='1440' y2='1480' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1200' x2='1180' y2='1510' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1258.3' y1='1003.6' x2='1698.3' y2='1203.6' stroke='#1F3864' stroke-width='2'/>
+<line x1='1261.7' y1='996.4' x2='1701.7' y2='1196.4' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260.0' y1='996.0' x2='850.0' y2='996.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260.0' y1='1004.0' x2='850.0' y2='1004.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260' y1='1180' x2='1700' y2='1200' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1260.0' y1='1176.0' x2='850.0' y2='1176.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260.0' y1='1184.0' x2='850.0' y2='1184.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1261.4' y1='1363.8' x2='1701.4' y2='1203.8' stroke='#1F3864' stroke-width='2'/>
+<line x1='1258.6' y1='1356.2' x2='1698.6' y2='1196.2' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260.0' y1='1356.0' x2='850.0' y2='1356.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1260.0' y1='1364.0' x2='850.0' y2='1364.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='850' y1='1360' x2='850' y2='1490' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1696.0' y1='1200.0' x2='1696.0' y2='1600.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1704.0' y1='1200.0' x2='1704.0' y2='1600.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1700' y1='1600' x2='1200' y2='1750' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='1700' y1='1600' x2='2200' y2='1750' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='2200' y1='1750' x2='2200' y2='1900' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='950' y1='2000' x2='1200' y2='1750' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='946.0' y1='2000.0' x2='946.0' y2='2170.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='954.0' y1='2000.0' x2='954.0' y2='2170.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1452.8' y1='1997.2' x2='1202.8' y2='1747.2' stroke='#1F3864' stroke-width='2'/>
+<line x1='1447.2' y1='2002.8' x2='1197.2' y2='1752.8' stroke='#1F3864' stroke-width='2'/>
+<line x1='1446.0' y1='2000.0' x2='1446.0' y2='2170.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='1454.0' y1='2000.0' x2='1454.0' y2='2170.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3851.7' y1='956.4' x2='3001.7' y2='556.4' stroke='#1F3864' stroke-width='2'/>
+<line x1='3848.3' y1='963.6' x2='2998.3' y2='563.6' stroke='#1F3864' stroke-width='2'/>
+<line x1='3848.1' y1='963.5' x2='4298.1' y2='1203.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='3851.9' y1='956.5' x2='4301.9' y2='1196.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='4300' y1='1200' x2='4880' y2='1110' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4300' y1='1200' x2='4950' y2='1210' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4300' y1='1200' x2='4920' y2='1310' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4300' y1='1200' x2='4810' y2='1405' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4300' y1='1200' x2='4660' y2='1500' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4798.1' y1='926.5' x2='4298.1' y2='1196.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='4801.9' y1='933.5' x2='4301.9' y2='1203.5' stroke='#1F3864' stroke-width='2'/>
+<line x1='4800.0' y1='934.0' x2='5300.0' y2='934.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='4800.0' y1='926.0' x2='5300.0' y2='926.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='5296.0' y1='560.0' x2='5296.0' y2='930.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='5304.0' y1='560.0' x2='5304.0' y2='930.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='5300.0' y1='556.0' x2='4000.0' y2='556.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='5300.0' y1='564.0' x2='4000.0' y2='564.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='5300' y1='930' x2='5700' y2='1030' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4296.0' y1='1200.0' x2='4296.0' y2='1600.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='4304.0' y1='1200.0' x2='4304.0' y2='1600.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='4300' y1='1600' x2='3800' y2='1750' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='4300' y1='1600' x2='4950' y2='1750' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3000.0' y1='1746.0' x2='2200.0' y2='1746.0' stroke='#1F3864' stroke-width='2' stroke-dasharray='12 8'/>
+<line x1='3000.0' y1='1754.0' x2='2200.0' y2='1754.0' stroke='#1F3864' stroke-width='2' stroke-dasharray='12 8'/>
+<line x1='3000' y1='1750' x2='4300' y2='1200' stroke='#1F3864' stroke-width='2.5' stroke-dasharray='12 8'/>
+<line x1='3800' y1='1750' x2='3130' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='3300' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='3480' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='3660' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='3930' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='4100' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='4285' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='4475' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='4650' y2='2160' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3800' y1='1750' x2='3420' y2='1840' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='3804.0' y1='2330.0' x2='3804.0' y2='1750.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3796.0' y1='2330.0' x2='3796.0' y2='1750.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3796.0' y1='2330.0' x2='3796.0' y2='2480.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='3804.0' y1='2330.0' x2='3804.0' y2='2480.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='4950' y1='1750' x2='5250' y2='1930' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='60' y1='2640' x2='5940' y2='2640' stroke='#C8CED8' stroke-width='2'/>
+<line x1='90.0' y1='3250.0' x2='190.0' y2='3250.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='90.0' y1='3242.0' x2='190.0' y2='3242.0' stroke='#1F3864' stroke-width='2'/>
+<line x1='90' y1='3300' x2='190' y2='3300' stroke='#1F3864' stroke-width='2.5'/>
+<line x1='90' y1='3354' x2='190' y2='3354' stroke='#1F3864' stroke-width='2.5' stroke-dasharray='12 8'/>
+<rect x='2905' y='528' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='3000' y='560' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>ACCIDENT</text>
+<rect x='2859.4' y='599.2' width='281.3' height='19.6' fill='#FFFFFF'/>
+<text x='3000' y='609' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>accident · 45 cols · 36,297 rows</text>
+<ellipse cx='2660' cy='810' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2660' y='810' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>ST_CASE</text>
+<line x1='2625.7' y1='821' x2='2694.3' y2='821' stroke='#1F3864' stroke-width='1.6'/>
+<ellipse cx='2870' cy='840' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2870' y='840' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>FATALS</text>
+<ellipse cx='3110' cy='840' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3110' cy='840' rx='70.4' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3110' y='840' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>CRASHRF</text>
+<ellipse cx='3340' cy='810' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3340' cy='810' rx='70.4' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3340' y='810' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>WEATHER</text>
+<rect x='2905' y='83' width='190' height='64' fill='#E4E9F2' stroke='#1F3864' stroke-width='2.5'/>
+<text x='3000' y='115' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>CALENDAR</text>
+<rect x='2876.4' y='154.2' width='247.1' height='19.6' fill='#FFFFFF'/>
+<text x='3000' y='164' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>calendar · 4 cols · 366 rows</text>
+<polygon points='3000,260 3078,300 3000,340 2922,300' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<text x='3000' y='300' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>ON_DATE</text>
+<rect x='2974.1' y='403.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2984.0' y='417.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<rect x='3006.1' y='203.4' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3016.0' y='216.75' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1905' y='398' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1911' y='404' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='2000' y='430' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>ACC_AUX</text>
+<rect x='1863.6' y='469.2' width='272.7' height='19.6' fill='#FFFFFF'/>
+<text x='2000' y='479' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>acc_aux · 39 cols · 36,297 rows</text>
+<rect x='1905' y='528' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1911' y='534' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='2000' y='560' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>MIACC</text>
+<rect x='1872.2' y='599.2' width='255.7' height='19.6' fill='#FFFFFF'/>
+<text x='2000' y='609' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>miacc · 11 cols · 36,297 rows</text>
+<rect x='1905' y='658' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1911' y='664' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='2000' y='690' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>MIDRVACC</text>
+<rect x='1859.4' y='729.2' width='281.3' height='19.6' fill='#FFFFFF'/>
+<text x='2000' y='739' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>midrvacc · 11 cols · 36,229 rows</text>
+<polygon points='2470,390 2548,430 2470,470 2392,430' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='2470,398.8 2530.84,430 2470,461.2 2409.16,430' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='2470' y='430' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_AUX</text>
+<rect x='2694.8' y='490.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2704.688455555238' y='504.0393735055697' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='2248.6' y='400.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2258.5' y='414.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<polygon points='2470,520 2548,560 2470,600 2392,560' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='2470,528.8 2530.84,560 2470,591.2 2409.16,560' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='2470' y='560' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_MI</text>
+<rect x='2698.6' y='562.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2708.5' y='576.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='2248.6' y='530.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2258.5' y='544.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<polygon points='2470,650 2555.4,690 2470,730 2384.6,690' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='2470,658.8 2536.612,690 2470,721.2 2403.388,690' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='2470' y='690' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_MIDRV</text>
+<rect x='2702.4' y='633.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2712.311544444762' y='647.0393735055696' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='2248.6' y='660.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2258.5' y='674.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='3886.4' y='528' width='227.2' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='3892.4' y='534' width='215.2' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='4000' y='560' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>CRASH_EVENT</text>
+<rect x='3872.2' y='599.2' width='255.7' height='19.6' fill='#FFFFFF'/>
+<text x='4000' y='609' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>cevent · 7 cols · 99,225 rows</text>
+<polygon points='3530,520 3615.4,560 3530,600 3444.6,560' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='3530,528.8 3596.612,560 3530,591.2 3463.388,560' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3530' y='560' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_EVENT</text>
+<rect x='3281.6' y='530.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3291.5' y='544.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='3731.6' y='562.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3741.5' y='576.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<ellipse cx='3880' cy='400' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='3880' y='400' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>EVENTNUM</text>
+<line x1='3840.8' y1='411' x2='3919.2' y2='411' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<ellipse cx='4130' cy='400' rx='62' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4130' y='400' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>SOE</text>
+<rect x='886.4' y='438' width='227.2' height='64' fill='#E4E9F2' stroke='#1F3864' stroke-width='2.5'/>
+<text x='1000' y='470' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>CODE_LABELS</text>
+<rect x='855.1' y='509.2' width='289.8' height='19.6' fill='#FFFFFF'/>
+<text x='1000' y='519' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>code_labels · 3 cols · 8,892 rows</text>
+<text x='1000' y='560' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>No relationship lines: decodes coded values</text>
+<text x='1000' y='584' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>in any table, keyed by (column, code).</text>
+<polygon points='2150,920 2228.8,960 2150,1000 2071.2,960' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='2150,928.8 2211.464,960 2150,991.2 2088.536,960' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='2150' y='960' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>INCLUDES</text>
+<rect x='1605' y='1168' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1611' y='1174' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='1700' y='1200' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PERSON</text>
+<rect x='1567.9' y='1239.2' width='264.2' height='19.6' fill='#FFFFFF'/>
+<text x='1700' y='1249' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>person · 38 cols · 88,326 rows</text>
+<rect x='2529.4' y='781.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2539.312752581278' y='794.4770992352159' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1930.1' y='1040.6' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1939.9705882352941' y='1053.8823529411766' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<ellipse cx='2090' cy='1215' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2090' y='1215' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEH_NO</text>
+<line x1='2060.6' y1='1226' x2='2119.4' y2='1226' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<ellipse cx='2110' cy='1300' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2110' y='1300' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PER_NO</text>
+<line x1='2080.6' y1='1311' x2='2139.4' y2='1311' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<ellipse cx='2070' cy='1390' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2070' y='1390' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PER_TYP</text>
+<ellipse cx='1990' cy='1480' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='1990' y='1480' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>INJ_SEV</text>
+<rect x='2086.0' y='1469.5' width='268.4' height='21.0' fill='#FFFFFF'/>
+<text x='2090' y='1480' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='start' dominant-baseline='central'>← analysis target (4 = died)</text>
+<ellipse cx='1440' cy='1480' rx='62' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='1440' cy='1480' rx='56' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='1440' y='1480' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>RACE</text>
+<ellipse cx='1180' cy='1510' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='1180' cy='1510' rx='77.6' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='1180' y='1510' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PERSONRF</text>
+<rect x='755' y='968' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='761' y='974' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='850' y='1000' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PER_AUX</text>
+<rect x='713.6' y='1039.2' width='272.7' height='19.6' fill='#FFFFFF'/>
+<text x='850' y='1049' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>per_aux · 18 cols · 88,326 rows</text>
+<rect x='755' y='1148' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='761' y='1154' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='850' y='1180' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>MIPER</text>
+<rect x='722.2' y='1219.2' width='255.7' height='19.6' fill='#FFFFFF'/>
+<text x='850' y='1229' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>miper · 13 cols · 64,616 rows</text>
+<rect x='751.6' y='1328' width='196.79999999999998' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='850' y='1360' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>DRUG_TEST</text>
+<rect x='717.9' y='1399.2' width='264.2' height='19.6' fill='#FFFFFF'/>
+<text x='850' y='1409' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>drugs · 10 cols · 128,399 rows</text>
+<polygon points='1260,960 1338.8,1000 1260,1040 1181.2,1000' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='1260,968.8 1321.464,1000 1260,1031.2 1198.536,1000' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='1260' y='1000' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_PAUX</text>
+<rect x='1441.5' y='1091.3' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1451.379152891181' y='1104.5658636394016' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1065.6' y='970.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1075.5' y='984.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<polygon points='1260,1140 1345.4,1180 1260,1220 1174.6,1180' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='1260,1148.8 1326.612,1180 1260,1211.2 1193.388,1180' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='1260' y='1180' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_MIPER</text>
+<rect x='1447.4' y='1191.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1457.2734774253015' y='1204.9834966433648' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1065.6' y='1150.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1075.5' y='1164.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<polygon points='1260,1320 1338,1360 1260,1400 1182,1360' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<text x='1260' y='1360' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>TESTED</text>
+<rect x='1453.6' y='1289.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1463.4678890093874' y='1303.036694775815' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1065.6' y='1330.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1075.5' y='1344.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<ellipse cx='850' cy='1490' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='850' y='1490' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>drug_id</text>
+<line x1='815.7' y1='1501' x2='884.3' y2='1501' stroke='#1F3864' stroke-width='1.6'/>
+<rect x='2105' y='1718' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='2200' y='1750' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>OCCUPANT</text>
+<rect x='1078.8' y='1718' width='242.39999999999998' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='1200' y='1750' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>NON_MOTORIST</text>
+<circle cx='1700' cy='1600' r='28' fill='#FFFFFF' stroke='#1F3864' stroke-width='2.5'/>
+<text x='1700' y='1600' font-family='Helvetica, Arial, sans-serif' font-size='24' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>d</text>
+<text x='1740' y='1562' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='start' dominant-baseline='central'>on PER_TYP</text>
+<path d='M -9 -13 A 13 13 0 0 0 -9 13' transform='translate(1475.0,1667.5) rotate(163.3)' fill='none' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1227.0' y='1688.5' width='101.0' height='21.0' fill='#FFFFFF'/>
+<text x='1324.0' y='1699.0' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='end' dominant-baseline='central'>VEH_NO = 0</text>
+<path d='M -9 -13 A 13 13 0 0 0 -9 13' transform='translate(1925.0,1667.5) rotate(16.7)' fill='none' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='2072.0' y='1688.5' width='101.0' height='21.0' fill='#FFFFFF'/>
+<text x='2076.0' y='1699.0' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='start' dominant-baseline='central'>VEH_NO &gt; 0</text>
+<ellipse cx='2200' cy='1900' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='2200' y='1900' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>SEAT_POS</text>
+<rect x='855' y='2138' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='861' y='2144' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='950' y='2170' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PBTYPE</text>
+<rect x='877.7' y='2209.2' width='144.6' height='19.6' fill='#FFFFFF'/>
+<text x='950' y='2219' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>pbtype · 20 cols</text>
+<rect x='903.3' y='2227.2' width='93.4' height='19.6' fill='#FFFFFF'/>
+<text x='950' y='2237' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>8,940 rows</text>
+<polygon points='950,1960 1028,2000 950,2040 872,2000' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='950,1968.8 1010.84,2000 950,2031.2 889.16,2000' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='950' y='2000' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_PB</text>
+<rect x='1076.4' y='1873.0' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1086.3137084989849' y='1886.3137084989849' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='924.1' y='2063.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='934.0' y='2076.5' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1355' y='2138' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='1361' y='2144' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='1450' y='2170' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>SAFETYEQ</text>
+<rect x='1373.4' y='2209.2' width='153.2' height='19.6' fill='#FFFFFF'/>
+<text x='1450' y='2219' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>safetyeq · 9 cols</text>
+<rect x='1403.3' y='2227.2' width='93.4' height='19.6' fill='#FFFFFF'/>
+<text x='1450' y='2237' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>9,020 rows</text>
+<polygon points='1450,1960 1528,2000 1450,2040 1372,2000' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='1450,1968.8 1510.84,2000 1450,2031.2 1389.16,2000' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='1450' y='2000' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_SEQ</text>
+<rect x='1326.4' y='1850.4' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1336.3137084989849' y='1863.6862915010151' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='1424.1' y='2063.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='1434.0' y='2076.5' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<text x='1200' y='2330' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>Non-motorist child tables FK to person; 0 of their rows are occupants.</text>
+<polygon points='3850,920 3928.8,960 3850,1000 3771.2,960' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='3850,928.8 3911.464,960 3850,991.2 3788.536,960' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3850' y='960' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_UNIT</text>
+<rect x='4194.0' y='1168' width='212.0' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='4200.0' y='1174' width='200.0' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='4300' y='1200' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>CRASH_UNIT</text>
+<rect x='4150.8' y='1239.2' width='298.4' height='19.6' fill='#FFFFFF'/>
+<text x='4300' y='1249' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>crash_unit · 19 cols · 57,537 rows</text>
+<rect x='3464.4' y='752.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3474.312752581278' y='765.5229007647841' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='4035.1' y='1068.8' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='4044.970588235294' y='1082.1176470588234' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<ellipse cx='4880' cy='1110' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4880' y='1110' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>BODY_TYP</text>
+<ellipse cx='4950' cy='1210' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4950' y='1210' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>MOD_YEAR</text>
+<ellipse cx='4920' cy='1310' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4920' y='1310' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>ROLLOVER</text>
+<ellipse cx='4810' cy='1405' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4810' y='1405' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEH_NO </text>
+<line x1='4775.7' y1='1416' x2='4844.3' y2='1416' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<ellipse cx='4660' cy='1500' rx='90.8' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='4660' y='1500' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>unit_type</text>
+<text x='5060' y='1210' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>← D9: unit facts kept on the supertype</text>
+<rect x='5194.0' y='898' width='212.0' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='5200.0' y='904' width='200.0' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='5300' y='930' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>UNIT_EVENT</text>
+<rect x='5167.9' y='969.2' width='264.2' height='19.6' fill='#FFFFFF'/>
+<text x='5300' y='979' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>vevent · 4 cols · 120,270 rows</text>
+<polygon points='4800,890 4892.0,930 4800,970 4708.0,930' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='4800,898.8 4871.76,930 4800,961.2 4728.24,930' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='4800' y='930' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_UEVENT</text>
+<rect x='4557.5' y='1024.1' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='4567.397617364242' y='1037.4215136374848' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='5015.1' y='932.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='5025.0' y='946.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<polygon points='5300,520 5385.4,560 5300,600 5214.6,560' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<text x='5300' y='560' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>REFERS_TO</text>
+<rect x='5274.1' y='713.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='5284.0' y='726.5' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<rect x='5030.1' y='530.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='5040.0' y='544.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<ellipse cx='5700' cy='1030' rx='90.8' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='5700' y='1030' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEVENTNUM</text>
+<line x1='5655.9' y1='1041' x2='5744.1' y2='1041' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<text x='5340' y='640' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>D6: vevent → cevent</text>
+<rect x='3705' y='1718' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='3800' y='1750' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEHICLE</text>
+<rect x='3663.6' y='1789.2' width='272.7' height='19.6' fill='#FFFFFF'/>
+<text x='3800' y='1799' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>vehicle · 73 cols · 56,011 rows</text>
+<rect x='4806.0' y='1718' width='288.0' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<text x='4950' y='1750' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PARKED_WORK_VEH</text>
+<rect x='4813.6' y='1789.2' width='272.7' height='19.6' fill='#FFFFFF'/>
+<text x='4950' y='1799' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>parkwork · 39 cols · 1,526 rows</text>
+<circle cx='4300' cy='1600' r='28' fill='#FFFFFF' stroke='#1F3864' stroke-width='2.5'/>
+<text x='4300' y='1600' font-family='Helvetica, Arial, sans-serif' font-size='24' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>d</text>
+<text x='4340' y='1562' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='start' dominant-baseline='central'>on unit_type</text>
+<path d='M -9 -13 A 13 13 0 0 0 -9 13' transform='translate(4075.0,1667.5) rotate(163.3)' fill='none' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='3780.5' y='1688.5' width='147.5' height='21.0' fill='#FFFFFF'/>
+<text x='3924.0' y='1699.0' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='end' dominant-baseline='central'>unit_type = 'V'</text>
+<path d='M -9 -13 A 13 13 0 0 0 -9 13' transform='translate(4592.5,1667.5) rotate(13.0)' fill='none' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='4777.0' y='1688.5' width='147.5' height='21.0' fill='#FFFFFF'/>
+<text x='4781.0' y='1699.0' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#C00000' text-anchor='start' dominant-baseline='central'>unit_type = 'P'</text>
+<polygon points='3000,1710 3078.8,1750 3000,1790 2921.2,1750' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<text x='3000' y='1750' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>OCCUPIES</text>
+<rect x='2630.1' y='1720.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='2640.0' y='1734.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>N</text>
+<rect x='3321.3' y='1613.9' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3331.234239853387' y='1627.235476017097' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<ellipse cx='3130' cy='2160' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3130' cy='2160' rx='63.2' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3130' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>DAMAGE</text>
+<ellipse cx='3300' cy='2160' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3300' cy='2160' rx='77.6' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3300' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>DISTRACT</text>
+<ellipse cx='3480' cy='2160' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3480' cy='2160' rx='77.6' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3480' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>DRIMPAIR</text>
+<ellipse cx='3660' cy='2160' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3660' cy='2160' rx='77.6' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3660' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>DRIVERRF</text>
+<ellipse cx='3930' cy='2160' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='3930' cy='2160' rx='63.2' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3930' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>FACTOR</text>
+<ellipse cx='4100' cy='2160' rx='83.6' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='4100' cy='2160' rx='77.6' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='4100' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>MANEUVER</text>
+<ellipse cx='4285' cy='2160' rx='90.8' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='4285' cy='2160' rx='84.8' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='4285' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEHICLESF</text>
+<ellipse cx='4475' cy='2160' rx='90.8' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='4475' cy='2160' rx='84.8' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='4475' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VIOLATION</text>
+<ellipse cx='4650' cy='2160' rx='69.2' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='4650' cy='2160' rx='63.2' ry='21' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='4650' y='2160' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VISION</text>
+<ellipse cx='3420' cy='1840' rx='76.4' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='3420' y='1840' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>TRAV_SP</text>
+<rect x='3705' y='2448' width='190' height='64' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.5'/>
+<rect x='3711' y='2454' width='178' height='52' fill='none' stroke='#1F3864' stroke-width='2'/>
+<text x='3800' y='2480' font-family='Helvetica, Arial, sans-serif' font-size='21' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>VEH_AUX</text>
+<rect x='3663.6' y='2519.2' width='272.7' height='19.6' fill='#FFFFFF'/>
+<text x='3800' y='2529' font-family='Menlo, Consolas, monospace' font-size='14' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>veh_aux · 18 cols · 56,011 rows</text>
+<polygon points='3800,2290 3878.8,2330 3800,2370 3721.2,2330' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.5'/>
+<polygon points='3800,2298.8 3861.464,2330 3800,2361.2 3738.536,2330' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='3800' y='2330' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>HAS_VAUX</text>
+<rect x='3806.1' y='2229.7' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3816.0' y='2243.0' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<rect x='3774.1' y='2384.2' width='19.8' height='26.6' fill='#FFFFFF'/>
+<text x='3784.0' y='2397.5' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>1</text>
+<ellipse cx='5250' cy='1930' rx='62' ry='27' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='5250' y='1930' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>PTYPE</text>
+<text x='4900' y='1990' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>parkwork FKs: accident (D3) and crash_unit (D5);</text>
+<text x='4900' y='2014' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>none to vehicle.</text>
+<text x='60' y='60' font-family='Helvetica, Arial, sans-serif' font-size='40' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>FARS 2024 — EER Model of the 31-Relation Analysis Core</text>
+<text x='60' y='108' font-family='Helvetica, Arial, sans-serif' font-size='20' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>Final schema: the 31 relations in docs/schema/core-schema.md · Chen notation</text>
+<text x='60' y='136' font-family='Helvetica, Arial, sans-serif' font-size='20' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>Columns from sql/schema/01_create_tables.sql; rows and participation measured on the loaded fars database</text>
+<text x='60' y='164' font-family='Helvetica, Arial, sans-serif' font-size='20' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>All 53 tables stay loaded; the 22 outside the core are listed at bottom right</text>
+<text x='3000' y='1110' font-family='Helvetica, Arial, sans-serif' font-size='19' font-weight='700' fill='#C00000' text-anchor='middle' dominant-baseline='central'>Two specializations, both disjoint (d) and total (double line)</text>
+<text x='3000' y='1145' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='400' fill='#C00000' text-anchor='middle' dominant-baseline='central'>CRASH_UNIT on unit_type: VEHICLE 56,011 + PARKED_WORK_VEH 1,526 = 57,537</text>
+<text x='3000' y='1175' font-family='Helvetica, Arial, sans-serif' font-size='17' font-weight='400' fill='#C00000' text-anchor='middle' dominant-baseline='central'>PERSON on PER_TYP: OCCUPANT 79,306 + NON_MOTORIST 9,020 = 88,326</text>
+<text x='3000' y='1215' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>PERSON maps to one table (PER_TYP discriminator); CRASH_UNIT maps to three</text>
+<text x='3000' y='1640' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>OCCUPIES is not an FK: VEH_NO = 0 encodes “no unit”,</text>
+<text x='3000' y='1662' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>so the 9,020 non-motorist rows would violate it.</text>
+<text x='3000' y='1684' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#555555' text-anchor='middle' dominant-baseline='central'>292 units carry no occupant (CRASH_UNIT partial).</text>
+<text x='80' y='2710' font-family='Helvetica, Arial, sans-serif' font-size='26' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Legend</text>
+<rect x='90' y='2742' width='100' height='36' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.2'/>
+<text x='215' y='2760' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Entity (strong)</text>
+<rect x='90' y='2796' width='100' height='36' fill='#B4C7E7' stroke='#1F3864' stroke-width='2.2'/>
+<rect x='95' y='2801' width='90' height='26' fill='none' stroke='#1F3864' stroke-width='1.8'/>
+<text x='215' y='2814' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Weak entity — identified through its owner</text>
+<rect x='90' y='2850' width='100' height='36' fill='#E4E9F2' stroke='#1F3864' stroke-width='2.2'/>
+<text x='215' y='2868' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Lookup / reference entity</text>
+<polygon points='140,2900 190,2922 140,2944 90,2922' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.2'/>
+<text x='215' y='2922' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Relationship</text>
+<polygon points='140,2954 190,2976 140,2998 90,2976' fill='#C5E0B4' stroke='#1F3864' stroke-width='2.2'/>
+<polygon points='140,2961 177,2976 140,2991 103,2976' fill='none' stroke='#1F3864' stroke-width='1.6'/>
+<text x='215' y='2976' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Identifying relationship</text>
+<ellipse cx='140' cy='3030' rx='50' ry='20' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='215' y='3030' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Attribute</text>
+<ellipse cx='140' cy='3084' rx='50' ry='20' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='140' y='3082' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>attr</text>
+<line x1='124' y1='3092' x2='156' y2='3092' stroke='#1F3864' stroke-width='1.6'/>
+<text x='215' y='3084' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Key attribute</text>
+<ellipse cx='140' cy='3138' rx='50' ry='20' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<text x='140' y='3136' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='400' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>attr</text>
+<line x1='124' y1='3146' x2='156' y2='3146' stroke='#1F3864' stroke-width='1.6' stroke-dasharray='5 4'/>
+<text x='215' y='3138' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Partial key (dashed underline)</text>
+<ellipse cx='140' cy='3192' rx='50' ry='20' fill='#F8CBAD' stroke='#1F3864' stroke-width='2'/>
+<ellipse cx='140' cy='3192' rx='44' ry='14' fill='none' stroke='#1F3864' stroke-width='1.6'/>
+<text x='215' y='3192' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Multivalued attribute (own table)</text>
+<text x='215' y='3246' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Total participation</text>
+<text x='215' y='3300' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Partial participation</text>
+<text x='215' y='3354' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Logical link, not enforced by an FK</text>
+<circle cx='140' cy='3408' r='18' fill='#FFFFFF' stroke='#1F3864' stroke-width='2.2'/>
+<text x='140' y='3408' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='middle' dominant-baseline='central'>d</text>
+<text x='215' y='3408' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='400' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Disjoint specialization, ⊂ = IS-A</text>
+<text x='80' y='3462' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>Caption under each box: table · columns · rows</text>
+<text x='1300' y='2710' font-family='Helvetica, Arial, sans-serif' font-size='26' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Where each core table appears (31 relations)</text>
+<text x='1300' y='2760' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Strong entity (1)</text>
+<text x='1770' y='2760' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>accident</text>
+<text x='1300' y='2802' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Weak entity, identifying 1:N (4)</text>
+<text x='1770' y='2802' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>crash_unit · person · cevent · vevent</text>
+<text x='1300' y='2844' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Subtype tables (CRASH_UNIT) (2)</text>
+<text x='1770' y='2844' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>vehicle · parkwork</text>
+<text x='1300' y='2886' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Entity with surrogate key (1)</text>
+<text x='1770' y='2886' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>drugs</text>
+<text x='1300' y='2928' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>1:1 extension (weak, same key as owner) (8)</text>
+<text x='1770' y='2928' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>acc_aux · miacc · midrvacc · veh_aux · per_aux · miper · pbtype · safetyeq</text>
+<text x='1300' y='2970' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Multivalued attribute (13)</text>
+<text x='1770' y='2970' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>crashrf · weather · damage · distract · drimpair · driverrf · factor · maneuver</text>
+<text x='1770' y='3000' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>vehiclesf · violatn · vision · race · personrf</text>
+<text x='1300' y='3042' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Lookup, FK-enforced (1)</text>
+<text x='1770' y='3042' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>calendar</text>
+<text x='1300' y='3084' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Code decoder, joined by column name (1)</text>
+<text x='1770' y='3084' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>code_labels</text>
+<text x='3560' y='2710' font-family='Helvetica, Arial, sans-serif' font-size='26' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Outside the analysis core (22 relations, still loaded)</text>
+<text x='3560' y='2760' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 1 · VIN decode describes the model (5)</text>
+<text x='4040' y='2760' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>vpicdecode · vpictrailerdecode · vin_detail · pvin_detail · vpic_labels</text>
+<text x='3560' y='2802' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 2 · Lookups for a code already present (8)</text>
+<text x='4040' y='2802' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>state_region · county · city · roadfc_inter · junc_intsec · age_band_map</text>
+<text x='4040' y='2832' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>ped_crash_group · bike_crash_group</text>
+<text x='3560' y='2874' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 3 · Non-motorist detail, ~94% die (4)</text>
+<text x='4040' y='2874' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>nmcrash · nmimpair · nmprior · nmdistract</text>
+<text x='3560' y='2916' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 4 · Redundant with vevent + cevent (1)</text>
+<text x='4040' y='2916' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>vsoe</text>
+<text x='3560' y='2958' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 5 · Too few rows for the model (3)</text>
+<text x='4040' y='2958' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>parkwork_hazmat · crash_pbszone · pvehiclesf</text>
+<text x='3560' y='3000' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='700' fill='#1F3864' text-anchor='start' dominant-baseline='central'>Rule 6 · Leakage: a row exists only if died (1)</text>
+<text x='4040' y='3000' font-family='Menlo, Consolas, monospace' font-size='17' font-weight='400' fill='#333333' text-anchor='start' dominant-baseline='central'>death_time</text>
+<text x='3560' y='3062' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>Cut rules, leakage columns and the INJ_SEV target: docs/schema/core-schema.md</text>
+<text x='3560' y='3088' font-family='Helvetica, Arial, sans-serif' font-size='16' font-weight='400' fill='#555555' text-anchor='start' dominant-baseline='central'>Design decisions D1–D9: docs/schema/relational-schema.md</text>
+</svg>
