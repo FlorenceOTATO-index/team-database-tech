@@ -85,6 +85,9 @@ back, front = [], []  # lines go under shapes
 pos = {}  # name -> (x, y, half_w, half_h)
 
 
+SCALE = 1.0   # box and label size multiplier; draw_full() sets it larger for legibility
+
+
 def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
@@ -113,43 +116,43 @@ def line(x1, y1, x2, y2, double=False, dashed=False, width=2.5):
 
 
 def entity(name, x, y, table=None, weak=False, lookup=False, caption=True):
-    hw, hh = max(95, len(name) * 7.6 + 30), 32
+    hw, hh = max(95, len(name) * 7.6 + 30) * SCALE, 32 * SCALE
     fill = LOOKUP_FILL if lookup else ENT_FILL
     front.append(f"<rect x='{x-hw}' y='{y-hh}' width='{2*hw}' height='{2*hh}' fill='{fill}' stroke='{NAVY}' stroke-width='2.5'/>")
     if weak:
         front.append(f"<rect x='{x-hw+6}' y='{y-hh+6}' width='{2*hw-12}' height='{2*hh-12}' fill='none' stroke='{NAVY}' stroke-width='2'/>")
-    text(x, y, name, size=21 if not lookup else 19, weight="700")
+    text(x, y, name, size=(21 if not lookup else 19) * SCALE, weight="700")
     if table and caption:
-        text(x, y + hh + 17, f"{table} · {COLS[table]} cols · {ROWS[table]:,} rows", size=14,
+        text(x, y + hh + 17 * SCALE, f"{table} · {COLS[table]} cols · {ROWS[table]:,} rows", size=14 * SCALE,
              fill=GREY, family=MONO, halo=True)
     pos[name] = (x, y, hw, hh)
 
 
 def attr(label, x, y, owner, kind="plain", owner_xy=None):
     """kind: plain | key | partial | multi"""
-    hw, hh = max(62, len(label) * 7.2 + 26), 27
+    hw, hh = max(62, len(label) * 7.2 + 26) * SCALE, 27 * SCALE
     ox, oy = owner_xy or pos[owner][:2]
     line(ox, oy, x, y)
     front.append(f"<ellipse cx='{x}' cy='{y}' rx='{hw}' ry='{hh}' fill='{ATTR_FILL}' stroke='{NAVY}' stroke-width='2'/>")
     if kind == "multi":
         front.append(f"<ellipse cx='{x}' cy='{y}' rx='{hw-6}' ry='{hh-6}' fill='none' stroke='{NAVY}' stroke-width='1.8'/>")
-    text(x, y, label, size=16)
+    text(x, y, label, size=16 * SCALE)
     if kind in ("key", "partial"):
-        uw = len(label) * 4.9
+        uw = len(label) * 4.9 * SCALE
         dash = " stroke-dasharray='5 4'" if kind == "partial" else ""
-        front.append(f"<line x1='{x-uw}' y1='{y+11}' x2='{x+uw}' y2='{y+11}' stroke='{NAVY}' stroke-width='1.6'{dash}/>")
+        front.append(f"<line x1='{x-uw}' y1='{y+11*SCALE}' x2='{x+uw}' y2='{y+11*SCALE}' stroke='{NAVY}' stroke-width='1.6'{dash}/>")
     pos[label] = (x, y, hw, hh)
 
 
 def rel(name, x, y, ident=False):
-    hw, hh = max(78, len(name) * 6.6 + 26), 40
+    hw, hh = max(78, len(name) * 6.6 + 26) * SCALE, 40 * SCALE
     pts = f"{x},{y-hh} {x+hw},{y} {x},{y+hh} {x-hw},{y}"
     front.append(f"<polygon points='{pts}' fill='{REL_FILL}' stroke='{NAVY}' stroke-width='2.5'/>")
     if ident:
         k = 0.78
         pts2 = f"{x},{y-hh*k} {x+hw*k},{y} {x},{y+hh*k} {x-hw*k},{y}"
         front.append(f"<polygon points='{pts2}' fill='none' stroke='{NAVY}' stroke-width='1.8'/>")
-    text(x, y, name, size=14, weight="700")
+    text(x, y, name, size=14 * SCALE, weight="700")
     pos[name] = (x, y, hw, hh)
 
 
@@ -159,7 +162,7 @@ def card(rname, ename, label, at=0.45, side=1):
     ex, ey = pos[ename][:2]
     d = math.hypot(ex - rx, ey - ry) or 1
     px, py = -(ey - ry) / d * 16 * side, (ex - rx) / d * 16 * side
-    text(rx + (ex - rx) * at + px, ry + (ey - ry) * at + py, label, size=19, weight="700", halo=True)
+    text(rx + (ex - rx) * at + px, ry + (ey - ry) * at + py, label, size=19 * SCALE, weight="700", halo=True)
 
 
 def connect(e1, r, e2, c1, c2, total1=False, total2=False, dashed=False, at1=0.45, at2=0.45):
@@ -436,7 +439,9 @@ def draw_core():
 # All 53 relations, as drawn for the midterm (--full)
 # ============================================================================
 def draw_full():
-    W, H = 6000, 3620
+    global SCALE
+    SCALE = 1.3
+    W, H = 6000, 2700
 
     # ------------------------------------------------------------ ACCIDENT zone
     entity("ACCIDENT", 3000, 560, "accident")
@@ -493,7 +498,7 @@ def draw_full():
     entity("PER_AUX", 850, 1060, "per_aux", weak=True)
     entity("MIPER", 850, 1190, "miper", weak=True)
     entity("DRUG_TEST", 850, 1320, "drugs")
-    entity("AGE_BAND_MAP", 165, 1060, "age_band_map", lookup=True)
+    entity("AGE_BAND_MAP", 215, 1060, "age_band_map", lookup=True)
     rel("DIED_AT", 1260, 930)
     connect("PERSON", "DIED_AT", "DEATH_TIME", "N", "1", total1=True)
     rel("HAS_PAUX", 1260, 1060, ident=True)
@@ -558,8 +563,8 @@ def draw_full():
     connect("OCCUPANT", "OCCUPIES", "CRASH_UNIT", "N", "1", total1=True, dashed=True, at2=0.25)
 
     # vehicle multivalued attributes, one row with gaps for the two relationship lines
-    vmv = [("DAMAGE", 2960), ("DISTRACT", 3140), ("DRIMPAIR", 3320), ("DRIVERRF", 3500), ("FACTOR", 3800),
-           ("MANEUVER", 4110), ("VEHICLESF", 4300), ("VIOLATION", 4490), ("VISION", 4670)]
+    vmv = [("DAMAGE", 2850), ("DISTRACT", 3060), ("DRIMPAIR", 3270), ("DRIVERRF", 3480), ("FACTOR", 3800),
+           ("MANEUVER", 4110), ("VEHICLESF", 4330), ("VIOLATION", 4560), ("VISION", 4780)]
     for lab, x in vmv:
         attr(lab, x, 2160, "VEHICLE", "multi")
     attr("TRAV_SP", 3450, 1830, "VEHICLE")
@@ -594,38 +599,11 @@ def draw_full():
     text(1200, 2600, "Non-motorist child tables FK to person; 0 of their rows are occupants.", size=15, fill=GREY)
     text(5130, 2045, "FK → accident only (D3)", size=14, fill=GREY)
 
-    # divider + legend
-    back.append(f"<line x1='60' y1='2690' x2='{W-60}' y2='2690' stroke='#C8CED8' stroke-width='2'/>")
-    legend(80, 2760)
-
-    # table -> construct mapping, every one of the 53 relations
-    groups = [
-        ("Strong entity", ["accident"]),
-        ("Weak entity, identifying 1:N", ["crash_unit", "person", "cevent", "vevent", "vpictrailerdecode"]),
-        ("Subtype tables (CRASH_UNIT)", ["vehicle", "parkwork"]),
-        ("Entity with surrogate key", ["drugs"]),
-        ("1:1 extension (weak, same key as owner)", ["acc_aux", "miacc", "midrvacc", "crash_pbszone",
-                                                      "parkwork_hazmat", "vsoe", "vpicdecode", "veh_aux",
-                                                      "per_aux", "miper", "pbtype", "safetyeq", "nmdistract"]),
-        ("Multivalued attribute", ["crashrf", "weather", "damage", "distract", "drimpair", "driverrf",
-                                   "factor", "maneuver", "vehiclesf", "violatn", "vision", "pvehiclesf",
-                                   "race", "personrf", "nmcrash", "nmimpair", "nmprior"]),
-        ("Lookup, FK-enforced", ["calendar", "death_time", "vin_detail"]),
-        ("Lookup, logical only (dashed)", ["state_region", "county", "city", "roadfc_inter", "junc_intsec",
-                                           "age_band_map", "ped_crash_group", "bike_crash_group", "pvin_detail"]),
-        ("Code decoders, joined by column name", ["code_labels", "vpic_labels"]),
-    ]
-    mapped = [t for _, ts in groups for t in ts]
-    assert sorted(mapped) == sorted(COLS), "mapping panel must cover every table exactly once"
-    groups = [(f"{t} ({len(ts)})", ts) for t, ts in groups]
-    table_panel(1300, 2760, f"Where each table appears ({len(mapped)} relations)", groups)
-
     # standalone code decoders
-    entity("CODE_LABELS", 4950, 3150, "code_labels", lookup=True)
-    entity("VPIC_LABELS", 5500, 3150, "vpic_labels", lookup=True)
-    text(5225, 3270, "No relationship lines: these decode coded values", size=16, fill=GREY)
-    text(5225, 3294, "in any table, keyed by (column, code) / (attribute, id).", size=16, fill=GREY)
-    text(5225, 3350, "Design decisions D1–D9: docs/schema/relational-schema.md", size=16, fill=GREY)
+    entity("CODE_LABELS", 4950, 2480, "code_labels", lookup=True)
+    entity("VPIC_LABELS", 5520, 2480, "vpic_labels", lookup=True)
+    text(5235, 2600, "No relationship lines: these decode coded values in any table,", size=20, fill=GREY)
+    text(5235, 2630, "keyed by (column, code) / (attribute, id).", size=20, fill=GREY)
 
     save("fars_eer_full", W, H)
 
