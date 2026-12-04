@@ -46,7 +46,7 @@ def insight_index(res):
         off, on = bench["runs"]
         if off.get("rows") and on.get("rows"):
             head = (f"The index cuts the <b>person</b> rows MySQL reads from <b>{off['rows']:,}</b> to "
-                    f"<b>{on['rows']:,}</b> ({off['rows'] / on['rows']:.0f}× fewer); the whole query took "
+                    f"<b>{on['rows']:,}</b> ({off['rows'] / on['rows']:.1f}× fewer); the whole query took "
                     f"{on['ms']} ms with it and {off['ms']} ms without.")
     head = head or "The index changes how MySQL finds the pedestrians, not the answer."
     why = (f"Same query and same result, different access path. <b>{100 * night / total:.0f}%</b> of the "

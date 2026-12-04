@@ -10,20 +10,30 @@ canonical DDL remains in [`../../sql/schema/01_create_tables.sql`](../../sql/sch
 
 | File | Purpose |
 |---|---|
+| `fars_core31_eer.png` / `fars_core31_eer.svg` | EER diagram of the 31-relation analysis core (the final schema in `core-schema.md`), with the 22 relations outside the core listed by cut rule |
 | `fars_full_eer.png` | Full 53-relation Chen/EER diagram for the report appendix |
+| `fars_eer_full.png` / `fars_eer_full.svg` | Midterm source of the full 53-relation diagram |
 | `fars_core_eer.png` / `fars_core_eer.svg` | Readable six-entity EER view with `CRASH_UNIT` subtypes, `PERSON`, and lookups |
 | `fars_core_er.png` / `fars_core_er.svg` | Plain ER view of the same design without the specialization notation |
 
 The SVG files are the editable sources. The PNG files are presentation/export
 versions. Working notebook copies remain under `notebooks/saida/`.
 
+`scripts/draw_eer.py` regenerates the two script-drawn diagrams (it needs
+`rsvg-convert` for the PNG):
+
+~~~bash
+python scripts/draw_eer.py          # 31-relation core -> fars_core31_eer.*
+python scripts/draw_eer.py --full   # all 53 relations -> fars_eer_full.*
+~~~
+
 ## Design scope
 
 The six-entity diagrams are the **design core**, not the entire 31-relation
 analysis core. The 31-relation analysis scope is documented in
 [`../schema/core-schema.md`](../schema/core-schema.md); it includes the
-relations needed for person-survival/severity analysis and has no separate
-diagram yet.
+relations needed for person-survival/severity analysis and is drawn in
+`fars_core31_eer.png`.
 
 The two important specializations are:
 

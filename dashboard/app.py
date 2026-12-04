@@ -41,7 +41,7 @@ AUTHORS.update({"views.sql": "Ryan", "indexes.sql": "Ryan"})
 VIEWS_SQL = ROOT / "sql" / "schema" / "views.sql"
 INDEXES_SQL = ROOT / "sql" / "schema" / "indexes.sql"
 MANIFEST = ROOT / "data" / "processed" / "manifest.json"
-EER_IMAGE = ROOT / "notebooks" / "saida" / "Final_EER.png"
+EER_IMAGE = ROOT / "docs" / "erd" / "fars_eer_full.png"
 
 load_dotenv(ROOT / ".env")
 app = Flask(__name__)
@@ -142,7 +142,7 @@ def ensure_view():
 #      (cost=741 rows=7080) (actual time=0.0856..1.11 rows=7080 loops=1)
 PLAN_STEP = re.compile(
     r"-> ((?:Covering index lookup|Index lookup|Covering index range scan|Index range scan|Covering index scan|"
-    r"Index scan|Table scan) on (?!<)\w+[^\n]*?)\(actual time=[\d.e+-]+\.\.[\d.e+-]+ rows=([\d.e+]+)")
+    r"Index scan|Table scan) on (?!<)\w+[^\n]*?)\(actual time=[\d.e+-]+\.\.([\d.e+-]+) rows=([\d.e+]+)")
 
 
 def index_race(spec, sql, params):
@@ -160,8 +160,20 @@ def index_race(spec, sql, params):
         text = re.split(r"\s+(?:over )?\(|, with ", step.group(1))[0] if step else ""   # drop the conditions and cost
         text = re.sub(r" on (\w+)", lambda m: " on " + aliases.get(m.group(1), m.group(1)), text)
         runs.append({"label": label, "ms": round(total, 1), "step": text.strip(),
-                     "rows": int(float(step.group(2))) if step else None, "uses_index": idx["name"] in plan})
+                     "rows": int(float(step.group(3))) if step else None,
+                     "step_ms": round(float(step.group(2)), 2) if step else None, "uses_index": idx["name"] in plan})
     return {"index": idx["name"], "table": idx["table"], "runs": runs}
+
+
+def index_measures(runs):
+    """Slide 8's table: rows read, person-step time and whole-query time, before vs after."""
+    off, on = runs
+    ratio = lambda a, b: f"{a / b:.1f}×" if a and b else "–"
+    ms = lambda v: f"{v:.1f} ms" if v is not None else "–"
+    return [["Rows read", f"{off['rows']:,}" if off["rows"] else "–", f"{on['rows']:,}" if on["rows"] else "–",
+             ratio(off["rows"], on["rows"]) + " fewer"],
+            ["Person step", ms(off["step_ms"]), ms(on["step_ms"]), ratio(off["step_ms"], on["step_ms"]) + " faster"],
+            ["Whole query", ms(off["ms"]), ms(on["ms"]), ratio(off["ms"], on["ms"]) + " faster"]]
 
 
 # ---------------------------------------------------------------- filters
@@ -318,14 +330,14 @@ def query_page(pid):
     if page.get("index"):
         b = res["bench"]
         tables = [
-            {"title": "EXPLAIN ANALYZE · how MySQL reads person",
-             "columns": ["Person access", "Rows read", "Total ms"],
-             "rows": [[r["step"].split(" on ")[0], r["rows"], f"{r['ms']:.1f}"] for r in b["runs"]],
-             "note": "Same query run twice under EXPLAIN ANALYZE, once with IGNORE INDEX. Times vary run to run."},
-            {"title": "Largest weekday / hour cells",
+            {"title": "EXPLAIN ANALYZE · before (table scan) vs after (covering index)",
+             "columns": ["Measure", "Before", "After", "Change"],
+             "rows": index_measures(b["runs"]),
+             "note": "Same query run twice under EXPLAIN ANALYZE, once with IGNORE INDEX. Times vary run to run; row counts don't."},
+            {"title": "Top 10 weekday / hour cells (7 = Sat, 6 = Fri)",
              "columns": ["Weekday", "Hour", "Pedestrian deaths"],
-             "rows": [[DAYS[r[0] - 1], f"{r[1]:02d}:00", r[2]] for r in sorted(rows, key=lambda r: -r[2])[:3]],
-             "note": f"3 largest of {len(rows)} rows · {ms} ms"},
+             "rows": [[DAYS[r[0] - 1], f"{r[1]:02d}:00", r[2]] for r in sorted(rows, key=lambda r: -r[2])[:10]],
+             "note": f"Top 10 of {len(rows)} cells · {ms} ms"},
         ]
     head, why = page["insight"](res)
     visuals = []
